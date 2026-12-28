@@ -81,6 +81,9 @@ public class JsonProcessExporter {
   /** Map from stream identity to the reference string that reaches it. */
   private final IdentityHashMap<StreamInterface, String> streamRefMap = new IdentityHashMap<StreamInterface, String>();
 
+  /** Condenser feedback may point from an upstream heater to a downstream column. */
+  private final IdentityHashMap<neqsim.process.equipment.stream.EnergyStream, String> condenserNames = new IdentityHashMap<>();
+
   /** Map from materialized boundary stream identity to named fluid reference. */
   private final IdentityHashMap<StreamInterface, String> boundaryFluidRefMap = new IdentityHashMap<StreamInterface, String>();
 
@@ -143,6 +146,7 @@ public class JsonProcessExporter {
    */
   public JsonObject toJsonObject(ProcessSystem process) {
     streamRefMap.clear();
+    condenserNames.clear();
     boundaryFluidRefMap.clear();
     streamUnitFluidRefMap.clear();
     processed.clear();
@@ -219,6 +223,9 @@ public class JsonProcessExporter {
    */
   private void buildStreamRefMap(List<ProcessEquipmentInterface> units) {
     for (ProcessEquipmentInterface unit : units) {
+      if (unit instanceof DistillationColumn column && column.hasCondenser()) {
+        condenserNames.put(column.getCondenser().getEnergyStream(), column.getName());
+      }
       if (unit instanceof StreamInterface) {
         streamRefMap.put((StreamInterface) unit, unit.getName());
       }
@@ -1398,7 +1405,9 @@ public class JsonProcessExporter {
     } else if (unit instanceof HeatExchanger) {
       HeatExchanger hx = (HeatExchanger) unit;
       // No finite UA exists when a specified outlet makes the streams touch or cross.
-      if (Double.isFinite(hx.getUAvalue())) {
+      if (hx.getSpecifiedEffectiveness() != null) {
+        props.addProperty("thermalEffectiveness", hx.getSpecifiedEffectiveness());
+      } else if (Double.isFinite(hx.getUAvalue())) {
         props.addProperty("UAvalue", hx.getUAvalue());
       }
       JsonArray guessOutTemperature = new JsonArray();
@@ -1417,18 +1426,24 @@ public class JsonProcessExporter {
         outPArr.add(heater.getSpecifiedOutletPressureUnit());
         props.add("outletPressure", outPArr);
       }
-      // Export outlet temperature from the outlet stream
-      List<StreamInterface> heaterOuts = heater.getOutletStreams();
-      if (heaterOuts != null && !heaterOuts.isEmpty() && heaterOuts.get(0) != null) {
-        double outT = heaterOuts.get(0).getTemperature("C");
+      if (heater.isSetEnergyStream()) {
+        String source = condenserNames.get(heater.getEnergyStream());
+        if (source != null) {
+          props.addProperty("condenserDutyFrom", source);
+        } else {
+          exportWarnings.add("Unresolved energy input on " + heater.getName());
+        }
+      } else if (heater.hasDutySpecification()) {
+        props.addProperty("energyInput", heater.getEnergyInput());
+      } else if (heater.hasOutletTemperatureSpecification()) {
         JsonArray outTArr = new JsonArray();
-        outTArr.add(outT);
-        outTArr.add("C");
+        outTArr.add(heater.getSpecifiedOutletTemperature());
+        outTArr.add(heater.getSpecifiedOutletTemperatureUnit());
         props.add("outletTemperature", outTArr);
       }
     } else if (unit instanceof Pump) {
       Pump pump = (Pump) unit;
-      double outP = pump.getOutletPressure();
+      double outP = pump.getPressureSetpointBara();
       if (outP > 0) {
         props.addProperty("outletPressure", outP);
       }
@@ -1906,7 +1921,7 @@ public class JsonProcessExporter {
     JsonArray inputs = new JsonArray();
     for (ProcessEquipmentInterface input : calculator.getInputVariable()) {
       if (input != null) {
-        inputs.add(input.getName());
+        inputs.add(streamRefMap.getOrDefault(input, input.getName()));
       }
     }
     if (inputs.size() > 0) {
@@ -1914,7 +1929,7 @@ public class JsonProcessExporter {
     }
     ProcessEquipmentInterface output = calculator.getOutputVariable();
     if (output != null) {
-      calculatorJson.addProperty("calculatorOutput", output.getName());
+      calculatorJson.addProperty("calculatorOutput", streamRefMap.getOrDefault(output, output.getName()));
     }
     if (calculator.getName().toLowerCase().startsWith("anti surge calculator")) {
       calculatorJson.addProperty("calculationType", "antiSurge");

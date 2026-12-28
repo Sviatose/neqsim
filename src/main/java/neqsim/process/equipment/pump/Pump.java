@@ -1265,6 +1265,15 @@ public class Pump extends TwoPortEquipment
   }
 
   /**
+   * Reads the requested outlet pressure before the pump has produced its first outlet state.
+   *
+   * @return absolute outlet setpoint in bar, or zero when unset
+   */
+  public double getPressureSetpointBara() {
+    return pressure > 0 ? new neqsim.util.unit.PressureUnit(pressure, pressureUnit).getValue("bara") : 0.0;
+  }
+
+  /**
    * Setter for the field <code>speed</code>.
    *
    * @param speed a double
