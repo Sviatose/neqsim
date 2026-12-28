@@ -279,9 +279,7 @@ public class JsonProcessBuilder {
           if (eq instanceof SetPoint && (props.has("sourceEquipment") || props.has("targetEquipment"))) {
             wireSetPoint((SetPoint) eq, props);
           }
-          if (eq instanceof Calculator && (props.has("calculatorInputs") || props.has("calculatorOutput"))) {
-            wireCalculator((Calculator) eq, props);
-          }
+          // A calculator may refer to an outlet that is created only when the supplier is wired.
           applyProperties(eq, props);
         }
       }
@@ -382,6 +380,10 @@ public class JsonProcessBuilder {
     }
 
     for (ProcessEquipmentInterface unit : namedEquipment.values()) {
+      JsonObject def = unitDefMap.get(unit.getName());
+      if (unit instanceof Calculator calculator && def != null && !needsWiring(def) && def.has("properties")) {
+        wireCalculator(calculator, def.getAsJsonObject("properties"));
+      }
       if (unit instanceof AntiSurgeCalculator) {
         validateRecycleCalculator((Calculator) unit);
       }
@@ -2892,7 +2894,16 @@ public class JsonProcessBuilder {
             "topPressure", "bottomPressure",
             // Beggs and Brill pipe heat transfer settings are applied by applyBeggsAndBrillsHeatTransfer
             "insulation", "formationTemperature", "heatTransferMode", "componentSplitFactors", "feedTrays",
-            "condenserTemperature", "reboilerTemperature", "streamSpecs"));
+            "condenserTemperature", "reboilerTemperature", "streamSpecs", "condenserDutyFrom"));
+    if (properties.has("condenserDutyFrom")) {
+      String source = properties.get("condenserDutyFrom").getAsString();
+      if (equipment instanceof neqsim.process.equipment.heatexchanger.Heater heater
+          && namedEquipment.get(source) instanceof DistillationColumn column && column.hasCondenser()) {
+        heater.setEnergyStream(column.getCondenser().getEnergyStream());
+      } else {
+        warnings.add("Cannot connect condenser of '" + source + "' to '" + equipment.getName() + "'");
+      }
+    }
     if (equipment instanceof MembraneSeparator) {
       applyMembraneProperties((MembraneSeparator) equipment, properties);
       handledProps.addAll(java.util.Arrays.asList("permeateFractions", "permeabilities"));
@@ -3404,6 +3415,9 @@ public class JsonProcessBuilder {
       JsonArray inputs = props.getAsJsonArray("calculatorInputs");
       for (JsonElement inputElement : inputs) {
         ProcessEquipmentInterface input = namedEquipment.get(inputElement.getAsString());
+        if (input == null) {
+          input = resolveStreamReference(inputElement.getAsString());
+        }
         if (input != null) {
           calculator.addInputVariable(input);
         } else {

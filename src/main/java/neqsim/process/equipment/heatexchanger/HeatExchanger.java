@@ -1487,6 +1487,15 @@ public class HeatExchanger extends Heater
   }
 
   /**
+   * Returns the active fixed effectiveness, independently of the most recent calculated effectiveness.
+   *
+   * @return the specified fraction, or null when effectiveness is calculated
+   */
+  public Double getSpecifiedEffectiveness() {
+    return specifiedEffectiveness;
+  }
+
+  /**
    * Specify Q/Qmax for the steady effectiveness-NTU calculation until {@link #setUAvalue(double)} is called.
    *
    * @param thermalEffectiveness fraction of limiting duty from zero to one
