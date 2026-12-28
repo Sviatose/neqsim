@@ -333,6 +333,14 @@ temperature estimate is provided for a tray. No tray flows or compositions are s
 The column keeps its normal starting value when a proposed temperature is outside the
 range between the initialized top and bottom stages.
 
+The experimental `TegProcess.initializeFrom(library, mode)` is a separate entry point for
+the TEG flowsheet. It reads the live feed and control values, including the requested
+glycol circulation. If a caller has already changed a recycle starting temperature,
+composition, free flow or the condenser feedback duty, it returns `EXPLICIT_START` and
+leaves the coupled guesses alone. A manually supplied initial temperature is still free
+to change during the rigorous solve. Use the equipment's specification API for a fixed
+outlet temperature.
+
 `initialize(...)` queues a defensive copy for the next `run()` or `run(UUID)`.
 It replaces an earlier pending request. Pass `Map.of()` to cancel it. The equipment
 checks eligibility again at execution, so changing the heater to fixed temperature wins
