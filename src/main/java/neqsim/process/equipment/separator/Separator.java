@@ -979,18 +979,25 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
    * {@code "aqueous"} (or {@code "liquid"})
    */
   public void setEntrainment(double val, String specType, String specifiedStream, String phaseFrom, String phaseTo) {
+    boolean changed = !Objects.equals(this.specifiedStream, specifiedStream);
     this.specifiedStream = specifiedStream;
     if (phaseFrom.equals("oil") && phaseTo.equals("gas")) {
+      changed |= oilInGas != val || !Objects.equals(oilInGasSpec, specType);
       oilInGas = val;
       oilInGasSpec = specType;
     }
     if (phaseFrom.equals("aqueous") && phaseTo.equals("gas")) {
+      changed |= waterInGas != val || !Objects.equals(waterInGasSpec, specType);
       waterInGas = val;
       waterInGasSpec = specType;
     }
     if (phaseFrom.equals("gas") && phaseTo.equals("liquid")) {
+      changed |= gasInLiquid != val || !Objects.equals(gasInLiquidSpec, specType);
       gasInLiquid = val;
       gasInLiquidSpec = specType;
+    }
+    if (changed) {
+      invalidateRunCache();
     }
   }
 
@@ -4189,9 +4196,7 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
    */
   @Override
   public void setHeatInput(double heatInput) {
-    this.heatInput = heatInput;
-    this.heatInputUnit = "W";
-    this.setHeatInput = true;
+    setHeatInput(heatInput, "W");
   }
 
   /**
@@ -4202,6 +4207,7 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
    */
   @Override
   public void setHeatInput(double heatInput, String unit) {
+    double previousWatts = this.heatInput;
     this.heatInputUnit = unit;
     // Convert to watts for internal calculations
     switch (unit.toLowerCase()) {
@@ -4218,6 +4224,9 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
       break;
     }
     this.setHeatInput = true;
+    if (previousWatts != this.heatInput) {
+      invalidateRunCache();
+    }
   }
 
   /**

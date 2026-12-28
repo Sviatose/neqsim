@@ -1,6 +1,7 @@
 package neqsim.process.equipment.separator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,6 +11,7 @@ import neqsim.process.equipment.flare.Flare;
 import neqsim.process.equipment.stream.Stream;
 import neqsim.process.processmodel.ProcessSystem;
 import neqsim.thermo.system.SystemSrkEos;
+import neqsim.thermodynamicoperations.flashops.PHflash;
 
 /**
  * Test of separator heat input capabilities, including flare radiation integration.
@@ -88,10 +90,11 @@ public class SeparatorHeatInputTest {
     // Run flare to calculate heat release
     processOps.run();
 
-    // Get flare heat duty and apply it to separator
-    double flareHeatRelease = flare.getHeatDuty(); // Heat from combustion
-    double radiationFraction = 0.20; // Assume 20% of heat is radiated
-    double heatToSeparator = flareHeatRelease * radiationFraction;
+    // The vessel intercepts only the radiation incident on its projected area.
+    flare.setRadiantFraction(0.20);
+    double heatToSeparator = flare.estimateRadiationHeatFlux(50.0) * 100.0;
+    double inletEnthalpy = gasStream.getFluid().getEnthalpy();
+    assertTrue(heatToSeparator > 0.0);
 
     separator.setHeatInput(heatToSeparator, "W");
 
@@ -103,10 +106,32 @@ public class SeparatorHeatInputTest {
     separator.run();
 
     // Verify separator operates with additional heat input
+    assertEquals(heatToSeparator, separator.getGasOutStream().getFluid().getEnthalpy()
+        + separator.getLiquidOutStream().getFluid().getEnthalpy() - inletEnthalpy, 0.1);
     assertTrue(separator.getGasOutStream().getFlowRate("kg/hr") > 0);
     if (separator.getLiquidOutStream() != null) {
       assertTrue(separator.getLiquidOutStream().getFlowRate("kg/hr") >= 0);
     }
+  }
+
+  /** A repeated solve must handle the entire radiant output exactly as a fresh vessel does. */
+  @Test
+  public void extremeDutyCannotReuseAnUnheatedResult() {
+    processOps.run();
+    double duty = 0.20 * flare.getHeatDuty();
+    Separator fresh = new Separator("fresh", gasStream);
+    fresh.setHeatInput(duty);
+    separator.setHeatInput(duty);
+    try {
+      fresh.run();
+    } catch (PHflash.ConvergenceException rejected) {
+      assertThrows(PHflash.ConvergenceException.class, separator::run);
+      assertThrows(PHflash.ConvergenceException.class, separator::run);
+      return;
+    }
+    separator.run();
+    assertEquals(duty, separator.getGasOutStream().getFluid().getEnthalpy()
+        + separator.getLiquidOutStream().getFluid().getEnthalpy() - gasStream.getFluid().getEnthalpy(), 0.1);
   }
 
   @Test
