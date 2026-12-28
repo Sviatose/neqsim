@@ -37,3 +37,7 @@ The controls are saturation pressure and temperature, gas flow, TEG circulation,
 Inputs 38 and 39 failed in every mode on all four layouts. Across all attempts, including those failures, cold time fell 35.3% and warm time fell 19.3%. One timing per mode and point was collected with overlapping JVMs on a laptop. Compare paired timings within the same experiment.
 
 The [timings](results/anderson/timings.csv) include failures. The [comparison rows](results/anderson/comparisons.csv) show matched inputs, pass counts, largest differences and strict checks. The [phase log](results/anderson/phase_changes.csv) records the tiny phases that appeared or disappeared. The practical comparison ignores phases below a fraction of 10⁻⁶, matches the rest by phase type and checks mass and energy balances, controls, product quality, solver status and outlet properties. The [summary](results/anderson/summary.csv) reports ratios of summed elapsed time on identical input sets.
+
+## Learned initialization
+
+See [the separate four-layout ML experiment](LEARNED.md) for the saved models, optional refit and combined timings.
