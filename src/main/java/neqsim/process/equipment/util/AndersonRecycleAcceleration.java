@@ -26,9 +26,22 @@ import neqsim.thermodynamicoperations.ThermodynamicOperations;
  */
 public final class AndersonRecycleAcceleration {
   private static final Logger logger = LogManager.getLogger(AndersonRecycleAcceleration.class);
+  /** Number of earlier returns kept. More history costs memory and can make the least-squares problem ill-posed. */
   private static final int MEMORY = 6;
+  /** Passes after which a group is left to direct substitution, so a slow group cannot be extrapolated forever. */
   private static final int MAX_PASSES = 32;
+  /** Added to the diagonal of the normalized least-squares matrix so nearly parallel histories stay solvable. */
   private static final double RIDGE = 2.0e-5;
+  /** Largest accepted correction, as a multiple of the latest scaled residual. Larger steps are discarded. */
+  private static final double MAX_STEP_FACTOR = 18.0;
+  /** Largest accepted temperature change of one return in one step [K]. */
+  private static final double MAX_TEMPERATURE_STEP = 5.0;
+  /** Largest accepted flow change of one return in one step, as a fraction of the calculated flow. */
+  private static final double MAX_FLOW_STEP_FRACTION = 0.4;
+  /** Largest accepted deviation of the proposed mole fractions from a sum of one before they are normalized. */
+  private static final double MAX_COMPOSITION_SUM_ERROR = 0.01;
+  /** The flow is scaled by this multiple of the first return so it does not dominate temperature and composition. */
+  private static final double FLOW_SCALE_FACTOR = 10.0;
   private final List<Group> groups = new ArrayList<>();
 
   /**
@@ -137,7 +150,8 @@ public final class AndersonRecycleAcceleration {
           Recycle r = recycles.get(j);
           int iteration = r.getIterations();
           if (r.getPriority() != priority || r.getOutletStream() == null || !r.isActive() || r.isLockedInactive()
-              || r.getAccelerationMethod() != AccelerationMethod.DIRECT_SUBSTITUTION || iteration <= iterations[j]) {
+              || r.getAccelerationMethod() != AccelerationMethod.DIRECT_SUBSTITUTION || r.isAdaptiveAcceleration()
+              || r.isFlowAcceleration() || iteration <= iterations[j]) {
             reset();
             return false;
           }
@@ -185,14 +199,17 @@ public final class AndersonRecycleAcceleration {
           double correction = (candidate[i] - raw[i]) / scale[i];
           gainSquared += correction * correction;
         }
-        if (!Double.isFinite(gainSquared) || gainSquared <= 0 || gainSquared > 18 * 18 * norm
+        if (!Double.isFinite(gainSquared) || gainSquared <= 0 || gainSquared > MAX_STEP_FACTOR * MAX_STEP_FACTOR * norm
             || !publish(raw, candidate)) {
           return false;
         }
         previous = candidate;
         return true;
       } catch (RuntimeException ex) {
-        logger.debug("Discarding Anderson estimates after an unusable recycle state", ex);
+        logger.warn(
+            "Anderson recycle acceleration is off for the rest of this solve for {} because an estimate "
+                + "could not be evaluated: {}. The loops continue with direct substitution.",
+            recycles.get(0).getName(), ex.getMessage());
         finished = true;
         return false;
       }
@@ -231,7 +248,7 @@ public final class AndersonRecycleAcceleration {
         }
         if (previous == null) {
           scale[offset] = temperature;
-          scale[offset + 1] = 10 * flow;
+          scale[offset + 1] = FLOW_SCALE_FACTOR * flow;
         }
         values[offset++] = temperature;
         values[offset++] = flow;
@@ -264,8 +281,8 @@ public final class AndersonRecycleAcceleration {
         }
         double t = next[offset];
         double rate = next[offset + 1];
-        if (!(t > 0 && Math.abs(t - raw[offset]) <= 5 && rate > r.getMinimumFlow()
-            && Math.abs(rate - raw[offset + 1]) <= 0.4 * raw[offset + 1])) {
+        if (!(t > 0 && Math.abs(t - raw[offset]) <= MAX_TEMPERATURE_STEP && rate > r.getMinimumFlow()
+            && Math.abs(rate - raw[offset + 1]) <= MAX_FLOW_STEP_FRACTION * raw[offset + 1])) {
           return false;
         }
         double[] z = Arrays.copyOfRange(next, offset + 2, end);
@@ -274,7 +291,7 @@ public final class AndersonRecycleAcceleration {
           z[j] = Math.max(0, z[j]);
           total += z[j];
         }
-        if (!(total > 0 && Math.abs(total - 1) <= 0.01)) {
+        if (!(total > 0 && Math.abs(total - 1) <= MAX_COMPOSITION_SUM_ERROR)) {
           return false;
         }
         for (int j = 0; j < z.length; j++) {

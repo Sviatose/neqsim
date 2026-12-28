@@ -178,6 +178,27 @@ class AndersonRecycleAccelerationTest {
     assertEquals(0, p.getLastAndersonUpdates());
   }
 
+  /** A recycle's own acceleration setting and loop-compressor deferral take precedence. */
+  @Test
+  void otherAccelerationOptionsTakePrecedence() {
+    for (int option = 0; option < 3; option++) {
+      ProcessSystem p = new ProcessSystem();
+      Recycle r = loop(p, "A", false, false);
+      if (option == 0) {
+        r.setAdaptiveAcceleration(true);
+      } else if (option == 1) {
+        r.setFlowAcceleration(true);
+      } else {
+        p.setDeferLoopCompressors(true);
+      }
+      p.setUseAndersonRecycleAcceleration(true);
+      p.run();
+      assertTrue(p.solved());
+      assertEquals(0, p.getLastAndersonUpdates());
+      assertEquals(100 * 0.65 / 0.35, r.getOutletStream().getFlowRate("kg/hr"), 1e-4);
+    }
+  }
+
   /** Fixed outlet flow remains a constraint when the composition is accelerated. */
   @Test
   void respectsFixedOutletRateAndPressure() {

@@ -9575,8 +9575,8 @@ public class ProcessSystem extends SimulationBaseClass {
 
   /**
    * Enable solve-local Anderson updates of coupled recycle streams. Disabled by default. Groups are rebuilt from the
-   * current process graph for each solve. Coordinated Broyden acceleration and product-specific stopping criteria take
-   * precedence.
+   * current process graph for each solve. Coordinated Broyden acceleration, product-specific stopping criteria,
+   * loop-compressor deferral and a recycle's own acceleration setting take precedence.
    *
    * @param enabled true to accelerate eligible recycle groups
    */
@@ -9619,7 +9619,9 @@ public class ProcessSystem extends SimulationBaseClass {
   private AndersonRecycleAcceleration startAndersonAcceleration() {
     lastAndersonUpdates = 0;
     lastAndersonGroups = 0;
-    if (!useAndersonRecycleAcceleration || recycleController.getRecycleCount() == 0) {
+    // With loop-compressor deferral the returns of the first passes come from estimated compressors. Extrapolating
+    // from them has not been qualified.
+    if (!useAndersonRecycleAcceleration || deferLoopCompressors || recycleController.getRecycleCount() == 0) {
       return null;
     }
     AndersonRecycleAcceleration acceleration = new AndersonRecycleAcceleration(getRecycleBlocks(), recycleController);
