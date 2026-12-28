@@ -1,0 +1,5152 @@
+{
+  "fluid": {
+    "model": "CPA",
+    "temperature": 303.15,
+    "pressure": 50.0,
+    "mixingRule": "CLASSIC_TX_CPA",
+    "multiPhaseCheck": true,
+    "useVolumeCorrection": true,
+    "components": {
+      "methane": 0.8885,
+      "ethane": 0.05,
+      "propane": 0.015,
+      "n-butane": 0.005,
+      "nitrogen": 0.02,
+      "CO2": 0.02,
+      "benzene": 3.0E-4,
+      "toluene": 1.0E-4,
+      "water": 0.0,
+      "TEG": 0.0
+    },
+    "characterizedComponents": [
+      {
+        "name": "C7-C9_PC",
+        "moleFraction": 0.001,
+        "molarMass": 0.107,
+        "density": 0.734,
+        "Tc": 550.8088024705926,
+        "Pc": 27.537023528263425,
+        "acentricFactor": 0.4996650586156571,
+        "normalBoilingPoint": 390.950686,
+        "criticalVolume": 407.6286499688172,
+        "parachor": 309.68,
+        "racketZ": 0.266009459586729,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "C10-C12_PC",
+        "moleFraction": 1.0E-4,
+        "molarMass": 0.151,
+        "density": 0.77,
+        "Tc": 610.5635019348165,
+        "Pc": 20.313654147763327,
+        "acentricFactor": 0.6230842293583299,
+        "normalBoilingPoint": 461.26770200000004,
+        "criticalVolume": 561.2970583732488,
+        "parachor": 412.64,
+        "racketZ": 0.25135522417163414,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      }
+    ],
+    "componentProperties": [
+      {
+        "name": "methane",
+        "moleFraction": 0.8885,
+        "molarMass": 0.016042999999999998,
+        "density": 0.422182073,
+        "Tc": 190.55999999999997,
+        "Pc": 45.99,
+        "acentricFactor": 0.0115,
+        "normalBoilingPoint": 111.59999999999997,
+        "criticalVolume": 99.0,
+        "parachor": 77.3,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "ethane",
+        "moleFraction": 0.05,
+        "molarMass": 0.03007,
+        "density": 0.544459352,
+        "Tc": 305.32,
+        "Pc": 48.72,
+        "acentricFactor": 0.0995,
+        "normalBoilingPoint": 184.59999999999997,
+        "criticalVolume": 148.0,
+        "parachor": 108.9,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "propane",
+        "moleFraction": 0.015,
+        "molarMass": 0.044097000000000004,
+        "density": 0.5906202551384941,
+        "Tc": 369.83,
+        "Pc": 42.48,
+        "acentricFactor": 0.09679088414525878,
+        "normalBoilingPoint": 231.09999999999997,
+        "criticalVolume": 203.0,
+        "parachor": 151.9,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "n-butane",
+        "moleFraction": 0.005,
+        "molarMass": 0.058122999999999994,
+        "density": 0.6129838790149476,
+        "Tc": 425.12,
+        "Pc": 37.96,
+        "acentricFactor": 0.14708880594855486,
+        "normalBoilingPoint": 272.7,
+        "criticalVolume": 255.0,
+        "parachor": 191.7,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "nitrogen",
+        "moleFraction": 0.02,
+        "molarMass": 0.0280135,
+        "density": 0.80796486,
+        "Tc": 126.09999999999997,
+        "Pc": 33.944,
+        "acentricFactor": 0.0403,
+        "normalBoilingPoint": 77.39999999999998,
+        "criticalVolume": 89.8,
+        "parachor": 41.0,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "CO2",
+        "moleFraction": 0.02,
+        "molarMass": 0.04401,
+        "density": 1.1,
+        "Tc": 304.19,
+        "Pc": 73.815,
+        "acentricFactor": 0.2276,
+        "normalBoilingPoint": 194.64999999999998,
+        "criticalVolume": 94.0,
+        "parachor": 78.0,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "benzene",
+        "moleFraction": 3.0E-4,
+        "molarMass": 0.078114,
+        "density": 0.886,
+        "Tc": 562.16,
+        "Pc": 48.98,
+        "acentricFactor": 0.17998834932471666,
+        "normalBoilingPoint": 353.29999999999995,
+        "criticalVolume": 259.0,
+        "parachor": 205.9,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "toluene",
+        "moleFraction": 1.0E-4,
+        "molarMass": 0.092141,
+        "density": 0.871,
+        "Tc": 591.79,
+        "Pc": 41.086,
+        "acentricFactor": 0.2106144115248972,
+        "normalBoilingPoint": 383.79999999999995,
+        "criticalVolume": 316.0,
+        "parachor": 207.0,
+        "racketZ": 0.0,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "water",
+        "moleFraction": 0.0,
+        "molarMass": 0.018015,
+        "density": 0.999,
+        "Tc": 647.3,
+        "Pc": 220.89,
+        "acentricFactor": 0.12473203440377696,
+        "normalBoilingPoint": 373.15,
+        "criticalVolume": 56.0,
+        "parachor": 52.419867266,
+        "racketZ": 0.296941807,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "TEG",
+        "moleFraction": 0.0,
+        "molarMass": 0.150175,
+        "density": 1.127,
+        "Tc": 769.5,
+        "Pc": 33.13,
+        "acentricFactor": 0.4617011141769177,
+        "normalBoilingPoint": 551.45,
+        "criticalVolume": 450.0,
+        "parachor": 349.636060455,
+        "racketZ": 0.284542458,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0
+      },
+      {
+        "name": "C7-C9_PC",
+        "moleFraction": 0.001,
+        "molarMass": 0.107,
+        "density": 0.734,
+        "Tc": 550.8088024705926,
+        "Pc": 27.537023528263425,
+        "acentricFactor": 0.4996650586156571,
+        "normalBoilingPoint": 390.950686,
+        "criticalVolume": 407.6286499688172,
+        "parachor": 309.68,
+        "racketZ": 0.266009459586729,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0,
+        "isTBPfraction": true
+      },
+      {
+        "name": "C10-C12_PC",
+        "moleFraction": 1.0E-4,
+        "molarMass": 0.151,
+        "density": 0.77,
+        "Tc": 610.5635019348165,
+        "Pc": 20.313654147763327,
+        "acentricFactor": 0.6230842293583299,
+        "normalBoilingPoint": 461.26770200000004,
+        "criticalVolume": 561.2970583732488,
+        "parachor": 412.64,
+        "racketZ": 0.25135522417163414,
+        "volumeCorrection": 0.0,
+        "volumeShift": 0.0,
+        "isTBPfraction": true
+      }
+    ],
+    "binaryInteractionParameters": [
+      {
+        "comp1": "methane",
+        "comp2": "ethane",
+        "kij": 0.00295295
+      },
+      {
+        "comp1": "methane",
+        "comp2": "propane",
+        "kij": 0.00747722
+      },
+      {
+        "comp1": "methane",
+        "comp2": "n-butane",
+        "kij": 0.0
+      },
+      {
+        "comp1": "methane",
+        "comp2": "nitrogen",
+        "kij": 0.02
+      },
+      {
+        "comp1": "methane",
+        "comp2": "CO2",
+        "kij": 0.0973
+      },
+      {
+        "comp1": "methane",
+        "comp2": "benzene",
+        "kij": 0.0209
+      },
+      {
+        "comp1": "methane",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "methane",
+        "comp2": "water",
+        "kij": -0.827413423,
+        "kijT1": 0.0026055
+      },
+      {
+        "comp1": "methane",
+        "comp2": "TEG",
+        "kij": 0.13,
+        "kji": 0.162
+      },
+      {
+        "comp1": "methane",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "methane",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "propane",
+        "kij": 0.00185286
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "n-butane",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "nitrogen",
+        "kij": 0.031899
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "CO2",
+        "kij": 0.12
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "benzene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "water",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "TEG",
+        "kij": 0.11
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "ethane",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "propane",
+        "comp2": "n-butane",
+        "kij": 0.0
+      },
+      {
+        "comp1": "propane",
+        "comp2": "nitrogen",
+        "kij": 0.0886
+      },
+      {
+        "comp1": "propane",
+        "comp2": "CO2",
+        "kij": 0.12
+      },
+      {
+        "comp1": "propane",
+        "comp2": "benzene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "propane",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "propane",
+        "comp2": "water",
+        "kij": 0.11
+      },
+      {
+        "comp1": "propane",
+        "comp2": "TEG",
+        "kij": 0.13
+      },
+      {
+        "comp1": "propane",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "propane",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "nitrogen",
+        "kij": 0.08
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "CO2",
+        "kij": 0.12
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "benzene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "water",
+        "kij": 0.0875
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "TEG",
+        "kij": 0.1
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "n-butane",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "CO2",
+        "kij": 0.0
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "benzene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "water",
+        "kij": -1.389072518,
+        "kijT1": 0.003879719
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "TEG",
+        "kij": 0.0
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "C7-C9_PC",
+        "kij": 0.08
+      },
+      {
+        "comp1": "nitrogen",
+        "comp2": "C10-C12_PC",
+        "kij": 0.08
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "benzene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "water",
+        "kij": -0.27686,
+        "kijT1": 0.001121
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "TEG",
+        "kij": 0.0157,
+        "kijT1": 4.0E-4
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "C7-C9_PC",
+        "kij": 0.1
+      },
+      {
+        "comp1": "CO2",
+        "comp2": "C10-C12_PC",
+        "kij": 0.1
+      },
+      {
+        "comp1": "benzene",
+        "comp2": "toluene",
+        "kij": 0.0
+      },
+      {
+        "comp1": "benzene",
+        "comp2": "water",
+        "kij": 0.0355
+      },
+      {
+        "comp1": "benzene",
+        "comp2": "TEG",
+        "kij": 0.032
+      },
+      {
+        "comp1": "benzene",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "benzene",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "toluene",
+        "comp2": "water",
+        "kij": 0.0095
+      },
+      {
+        "comp1": "toluene",
+        "comp2": "TEG",
+        "kij": 0.038
+      },
+      {
+        "comp1": "toluene",
+        "comp2": "C7-C9_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "toluene",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      },
+      {
+        "comp1": "water",
+        "comp2": "TEG",
+        "kij": -0.34348577,
+        "kijT1": 4.41331E-4,
+        "kji": -0.245871147
+      },
+      {
+        "comp1": "water",
+        "comp2": "C7-C9_PC",
+        "kij": -0.010844660323010125
+      },
+      {
+        "comp1": "water",
+        "comp2": "C10-C12_PC",
+        "kij": -0.06364899898372789
+      },
+      {
+        "comp1": "TEG",
+        "comp2": "C7-C9_PC",
+        "kij": 0.12
+      },
+      {
+        "comp1": "TEG",
+        "comp2": "C10-C12_PC",
+        "kij": 0.12
+      },
+      {
+        "comp1": "C7-C9_PC",
+        "comp2": "C10-C12_PC",
+        "kij": 0.0
+      }
+    ]
+  },
+  "fluids": {
+    "Gas_fluid": {
+      "model": "CPA",
+      "temperature": 303.15,
+      "pressure": 50.0,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.8885,
+        "ethane": 0.05,
+        "propane": 0.015,
+        "n-butane": 0.005,
+        "nitrogen": 0.02,
+        "CO2": 0.02,
+        "benzene": 3.0E-4,
+        "toluene": 1.0E-4,
+        "water": 0.0,
+        "TEG": 0.0
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.001,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 1.0E-4,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.8885,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.05,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.015,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.005,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.02,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.02,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 3.0E-4,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 1.0E-4,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.0,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.0,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.001,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 1.0E-4,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "Gas_B_fluid": {
+      "model": "CPA",
+      "temperature": 306.15,
+      "pressure": 50.0,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.8521800000000002,
+        "ethane": 0.07100000000000001,
+        "propane": 0.022000000000000002,
+        "n-butane": 0.007000000000000001,
+        "nitrogen": 0.018000000000000002,
+        "CO2": 0.027500000000000004,
+        "benzene": 4.5000000000000004E-4,
+        "toluene": 1.7000000000000004E-4,
+        "water": 0.0,
+        "TEG": 0.0
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0015000000000000002,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 2.0000000000000004E-4,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.8521800000000002,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.07100000000000001,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.022000000000000002,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.007000000000000001,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.018000000000000002,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.027500000000000004,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 4.5000000000000004E-4,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 1.7000000000000004E-4,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.0,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.0,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0015000000000000002,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 2.0000000000000004E-4,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "Lean_fluid": {
+      "model": "CPA",
+      "temperature": 313.15,
+      "pressure": 50.0,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.0,
+        "ethane": 0.0,
+        "propane": 0.0,
+        "n-butane": 0.0,
+        "nitrogen": 0.0,
+        "CO2": 0.0,
+        "benzene": 0.0,
+        "toluene": 0.0,
+        "water": 0.03,
+        "TEG": 0.97
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.0,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.0,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.0,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.0,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.0,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.0,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 0.0,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 0.0,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.03,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.97,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "Vapour_fluid": {
+      "model": "CPA",
+      "temperature": 468.15,
+      "pressure": 1.25,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.6900000000000002,
+        "ethane": 0.052000000000000005,
+        "propane": 0.009000000000000001,
+        "n-butane": 0.0010000000000000002,
+        "nitrogen": 0.005000000000000002,
+        "CO2": 0.18500000000000005,
+        "benzene": 0.0020000000000000005,
+        "toluene": 0.0010000000000000002,
+        "water": 0.055000000000000014,
+        "TEG": 0.0
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.6900000000000002,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.052000000000000005,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.009000000000000001,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.0010000000000000002,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.005000000000000002,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.18500000000000005,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 0.0020000000000000005,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 0.0010000000000000002,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.055000000000000014,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.0,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "Hot_fluid": {
+      "model": "CPA",
+      "temperature": 469.15,
+      "pressure": 1.25,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.0,
+        "ethane": 0.0,
+        "propane": 0.0,
+        "n-butane": 0.0,
+        "nitrogen": 0.0,
+        "CO2": 0.0,
+        "benzene": 0.0,
+        "toluene": 0.0,
+        "water": 0.03,
+        "TEG": 0.97
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.0,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.0,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.0,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.0,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.0,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.0,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 0.0,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 0.0,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.03,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.97,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "Intermediate_fluid": {
+      "model": "CPA",
+      "temperature": 403.15,
+      "pressure": 1.25,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.0,
+        "ethane": 0.0,
+        "propane": 0.0,
+        "n-butane": 0.0,
+        "nitrogen": 0.0,
+        "CO2": 0.0,
+        "benzene": 0.0,
+        "toluene": 0.0,
+        "water": 0.03,
+        "TEG": 0.97
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.0,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.0,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.0,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.0,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.0,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.0,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 0.0,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 0.0,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.03,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 0.97,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    },
+    "boundary_TEG_makeup_fluid": {
+      "model": "CPA",
+      "temperature": 313.15,
+      "pressure": 1.25,
+      "mixingRule": "CLASSIC_TX_CPA",
+      "multiPhaseCheck": true,
+      "useVolumeCorrection": true,
+      "components": {
+        "methane": 0.0,
+        "ethane": 0.0,
+        "propane": 0.0,
+        "n-butane": 0.0,
+        "nitrogen": 0.0,
+        "CO2": 0.0,
+        "benzene": 0.0,
+        "toluene": 0.0,
+        "water": 0.0,
+        "TEG": 1.0
+      },
+      "characterizedComponents": [
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        }
+      ],
+      "componentProperties": [
+        {
+          "name": "methane",
+          "moleFraction": 0.0,
+          "molarMass": 0.016042999999999998,
+          "density": 0.422182073,
+          "Tc": 190.55999999999997,
+          "Pc": 45.99,
+          "acentricFactor": 0.0115,
+          "normalBoilingPoint": 111.59999999999997,
+          "criticalVolume": 99.0,
+          "parachor": 77.3,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "ethane",
+          "moleFraction": 0.0,
+          "molarMass": 0.03007,
+          "density": 0.544459352,
+          "Tc": 305.32,
+          "Pc": 48.72,
+          "acentricFactor": 0.0995,
+          "normalBoilingPoint": 184.59999999999997,
+          "criticalVolume": 148.0,
+          "parachor": 108.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "propane",
+          "moleFraction": 0.0,
+          "molarMass": 0.044097000000000004,
+          "density": 0.5906202551384941,
+          "Tc": 369.83,
+          "Pc": 42.48,
+          "acentricFactor": 0.09679088414525878,
+          "normalBoilingPoint": 231.09999999999997,
+          "criticalVolume": 203.0,
+          "parachor": 151.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "n-butane",
+          "moleFraction": 0.0,
+          "molarMass": 0.058122999999999994,
+          "density": 0.6129838790149476,
+          "Tc": 425.12,
+          "Pc": 37.96,
+          "acentricFactor": 0.14708880594855486,
+          "normalBoilingPoint": 272.7,
+          "criticalVolume": 255.0,
+          "parachor": 191.7,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "nitrogen",
+          "moleFraction": 0.0,
+          "molarMass": 0.0280135,
+          "density": 0.80796486,
+          "Tc": 126.09999999999997,
+          "Pc": 33.944,
+          "acentricFactor": 0.0403,
+          "normalBoilingPoint": 77.39999999999998,
+          "criticalVolume": 89.8,
+          "parachor": 41.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "CO2",
+          "moleFraction": 0.0,
+          "molarMass": 0.04401,
+          "density": 1.1,
+          "Tc": 304.19,
+          "Pc": 73.815,
+          "acentricFactor": 0.2276,
+          "normalBoilingPoint": 194.64999999999998,
+          "criticalVolume": 94.0,
+          "parachor": 78.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "benzene",
+          "moleFraction": 0.0,
+          "molarMass": 0.078114,
+          "density": 0.886,
+          "Tc": 562.16,
+          "Pc": 48.98,
+          "acentricFactor": 0.17998834932471666,
+          "normalBoilingPoint": 353.29999999999995,
+          "criticalVolume": 259.0,
+          "parachor": 205.9,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "toluene",
+          "moleFraction": 0.0,
+          "molarMass": 0.092141,
+          "density": 0.871,
+          "Tc": 591.79,
+          "Pc": 41.086,
+          "acentricFactor": 0.2106144115248972,
+          "normalBoilingPoint": 383.79999999999995,
+          "criticalVolume": 316.0,
+          "parachor": 207.0,
+          "racketZ": 0.0,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "water",
+          "moleFraction": 0.0,
+          "molarMass": 0.018015,
+          "density": 0.999,
+          "Tc": 647.3,
+          "Pc": 220.89,
+          "acentricFactor": 0.12473203440377696,
+          "normalBoilingPoint": 373.15,
+          "criticalVolume": 56.0,
+          "parachor": 52.419867266,
+          "racketZ": 0.296941807,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "TEG",
+          "moleFraction": 1.0,
+          "molarMass": 0.150175,
+          "density": 1.127,
+          "Tc": 769.5,
+          "Pc": 33.13,
+          "acentricFactor": 0.4617011141769177,
+          "normalBoilingPoint": 551.45,
+          "criticalVolume": 450.0,
+          "parachor": 349.636060455,
+          "racketZ": 0.284542458,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0
+        },
+        {
+          "name": "C7-C9_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.107,
+          "density": 0.734,
+          "Tc": 550.8088024705926,
+          "Pc": 27.537023528263425,
+          "acentricFactor": 0.4996650586156571,
+          "normalBoilingPoint": 390.950686,
+          "criticalVolume": 407.6286499688172,
+          "parachor": 309.68,
+          "racketZ": 0.266009459586729,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        },
+        {
+          "name": "C10-C12_PC",
+          "moleFraction": 0.0,
+          "molarMass": 0.151,
+          "density": 0.77,
+          "Tc": 610.5635019348165,
+          "Pc": 20.313654147763327,
+          "acentricFactor": 0.6230842293583299,
+          "normalBoilingPoint": 461.26770200000004,
+          "criticalVolume": 561.2970583732488,
+          "parachor": 412.64,
+          "racketZ": 0.25135522417163414,
+          "volumeCorrection": 0.0,
+          "volumeShift": 0.0,
+          "isTBPfraction": true
+        }
+      ],
+      "binaryInteractionParameters": [
+        {
+          "comp1": "methane",
+          "comp2": "ethane",
+          "kij": 0.00295295
+        },
+        {
+          "comp1": "methane",
+          "comp2": "propane",
+          "kij": 0.00747722
+        },
+        {
+          "comp1": "methane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "nitrogen",
+          "kij": 0.02
+        },
+        {
+          "comp1": "methane",
+          "comp2": "CO2",
+          "kij": 0.0973
+        },
+        {
+          "comp1": "methane",
+          "comp2": "benzene",
+          "kij": 0.0209
+        },
+        {
+          "comp1": "methane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "water",
+          "kij": -0.827413423,
+          "kijT1": 0.0026055
+        },
+        {
+          "comp1": "methane",
+          "comp2": "TEG",
+          "kij": 0.13,
+          "kji": 0.162
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "methane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "propane",
+          "kij": 0.00185286
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "nitrogen",
+          "kij": 0.031899
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "water",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "TEG",
+          "kij": 0.11
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "ethane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "n-butane",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "nitrogen",
+          "kij": 0.0886
+        },
+        {
+          "comp1": "propane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "propane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "water",
+          "kij": 0.11
+        },
+        {
+          "comp1": "propane",
+          "comp2": "TEG",
+          "kij": 0.13
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "propane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "nitrogen",
+          "kij": 0.08
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "CO2",
+          "kij": 0.12
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "water",
+          "kij": 0.0875
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "TEG",
+          "kij": 0.1
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "n-butane",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "CO2",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "water",
+          "kij": -1.389072518,
+          "kijT1": 0.003879719
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "TEG",
+          "kij": 0.0
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C7-C9_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "nitrogen",
+          "comp2": "C10-C12_PC",
+          "kij": 0.08
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "benzene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "water",
+          "kij": -0.27686,
+          "kijT1": 0.001121
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "TEG",
+          "kij": 0.0157,
+          "kijT1": 4.0E-4
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C7-C9_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "CO2",
+          "comp2": "C10-C12_PC",
+          "kij": 0.1
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "toluene",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "water",
+          "kij": 0.0355
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "TEG",
+          "kij": 0.032
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "benzene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "water",
+          "kij": 0.0095
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "TEG",
+          "kij": 0.038
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C7-C9_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "toluene",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        },
+        {
+          "comp1": "water",
+          "comp2": "TEG",
+          "kij": -0.34348577,
+          "kijT1": 4.41331E-4,
+          "kji": -0.245871147
+        },
+        {
+          "comp1": "water",
+          "comp2": "C7-C9_PC",
+          "kij": -0.010844660323010125
+        },
+        {
+          "comp1": "water",
+          "comp2": "C10-C12_PC",
+          "kij": -0.06364899898372789
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C7-C9_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "TEG",
+          "comp2": "C10-C12_PC",
+          "kij": 0.12
+        },
+        {
+          "comp1": "C7-C9_PC",
+          "comp2": "C10-C12_PC",
+          "kij": 0.0
+        }
+      ]
+    }
+  },
+  "process": [
+    {
+      "type": "Stream",
+      "name": "boundary_TEG_makeup",
+      "fluidRef": "boundary_TEG_makeup_fluid",
+      "properties": {
+        "flowRate": [
+          0.001,
+          "kg/hr"
+        ],
+        "temperature": [
+          40.0,
+          "C"
+        ],
+        "pressure": [
+          1.25,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Gas",
+      "fluidRef": "Gas_fluid",
+      "properties": {
+        "flowRate": [
+          88000.0,
+          "kg/hr"
+        ],
+        "temperature": [
+          30.0,
+          "C"
+        ],
+        "pressure": [
+          50.0,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "StreamSaturatorUtil",
+      "name": "Saturator",
+      "inlet": "Gas"
+    },
+    {
+      "type": "ThreePhaseSeparator",
+      "name": "Inlet separator",
+      "inlet": "Saturator.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Gas B",
+      "fluidRef": "Gas_B_fluid",
+      "properties": {
+        "flowRate": [
+          72000.00000000003,
+          "kg/hr"
+        ],
+        "temperature": [
+          33.0,
+          "C"
+        ],
+        "pressure": [
+          50.0,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "StreamSaturatorUtil",
+      "name": "Saturator B",
+      "inlet": "Gas B"
+    },
+    {
+      "type": "ThreePhaseSeparator",
+      "name": "Inlet separator B",
+      "inlet": "Saturator B.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Lean",
+      "fluidRef": "Lean_fluid",
+      "properties": {
+        "flowRate": [
+          5000.0,
+          "kg/hr"
+        ],
+        "temperature": [
+          40.0,
+          "C"
+        ],
+        "pressure": [
+          50.0,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Vapour",
+      "fluidRef": "Vapour_fluid",
+      "properties": {
+        "flowRate": [
+          58.30000000000002,
+          "kg/hr"
+        ],
+        "temperature": [
+          195.0,
+          "C"
+        ],
+        "pressure": [
+          1.25,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Hot",
+      "fluidRef": "Hot_fluid",
+      "properties": {
+        "flowRate": [
+          5000.0,
+          "kg/hr"
+        ],
+        "temperature": [
+          196.0,
+          "C"
+        ],
+        "pressure": [
+          1.25,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "Stream",
+      "name": "Intermediate",
+      "fluidRef": "Intermediate_fluid",
+      "properties": {
+        "flowRate": [
+          5000.0,
+          "kg/hr"
+        ],
+        "temperature": [
+          130.0,
+          "C"
+        ],
+        "pressure": [
+          1.25,
+          "bara"
+        ]
+      }
+    },
+    {
+      "type": "Splitter",
+      "name": "Lean distributor",
+      "inlet": "Lean",
+      "properties": {
+        "splitFactors": [
+          0.55,
+          0.45
+        ]
+      }
+    },
+    {
+      "type": "Mixer",
+      "name": "Absorber contact",
+      "inlets": [
+        "Inlet separator.gasOut",
+        "Lean distributor.split0"
+      ]
+    },
+    {
+      "type": "Separator",
+      "name": "Absorber",
+      "inlet": "Absorber contact.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Mixer",
+      "name": "Absorber B contact",
+      "inlets": [
+        "Inlet separator B.gasOut",
+        "Lean distributor.split1"
+      ]
+    },
+    {
+      "type": "Separator",
+      "name": "Absorber B",
+      "inlet": "Absorber B contact.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Mixer",
+      "name": "Combined dry gas",
+      "inlets": [
+        "Absorber.gasOut",
+        "Absorber B.gasOut"
+      ]
+    },
+    {
+      "type": "Mixer",
+      "name": "Combined rich TEG",
+      "inlets": [
+        "Absorber.liquidOut",
+        "Absorber B.liquidOut"
+      ]
+    },
+    {
+      "type": "Heater",
+      "name": "Preheat",
+      "inlet": "Combined rich TEG.outlet",
+      "properties": {
+        "condenserDutyFrom": "Regenerator"
+      }
+    },
+    {
+      "type": "ThrottlingValve",
+      "name": "Flash valve",
+      "inlet": "Preheat.outlet",
+      "properties": {
+        "outletPressure": 4.8,
+        "percentValveOpening": 100.0
+      }
+    },
+    {
+      "type": "ThreePhaseSeparator",
+      "name": "Flash drum",
+      "inlet": "Flash valve.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "HeatExchanger",
+      "name": "HEX1",
+      "inlets": [
+        "Flash drum.waterOut",
+        "Intermediate"
+      ],
+      "properties": {
+        "thermalEffectiveness": 0.4,
+        "guessOutTemperature": [
+          365.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "HeatExchanger",
+      "name": "HEX2",
+      "inlets": [
+        "HEX1.outlet",
+        "Hot"
+      ],
+      "properties": {
+        "thermalEffectiveness": 0.58,
+        "guessOutTemperature": [
+          413.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "ThrottlingValve",
+      "name": "Regenerator valve",
+      "inlet": "HEX2.outlet",
+      "properties": {
+        "outletPressure": 1.23,
+        "percentValveOpening": 100.0
+      }
+    },
+    {
+      "type": "DistillationColumn",
+      "name": "Regenerator",
+      "inlets": [
+        "Vapour",
+        "Regenerator valve.outlet"
+      ],
+      "properties": {
+        "numberOfTrays": 1,
+        "hasReboiler": true,
+        "hasCondenser": true,
+        "topPressure": 1.2,
+        "bottomPressure": 1.25,
+        "feedTrays": [
+          0,
+          1
+        ],
+        "condenserTemperature": [
+          375.15,
+          "K"
+        ],
+        "reboilerTemperature": [
+          475.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "Heater",
+      "name": "Recovery cooler",
+      "inlet": "Regenerator.gasOut",
+      "properties": {
+        "outletTemperature": [
+          308.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "ThreePhaseSeparator",
+      "name": "Overhead separation",
+      "inlet": "Recovery cooler.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Splitter",
+      "name": "Purge",
+      "inlet": "Overhead separation.gasOut",
+      "properties": {
+        "flowRates": [
+          55.0,
+          -1.0
+        ],
+        "flowUnit": "kg/hr",
+        "splitFactors": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Compressor",
+      "name": "Blower",
+      "inlet": "Purge.split0",
+      "properties": {
+        "outletPressure": 1.25,
+        "speed": 3000.0,
+        "minimumSpeed": 0.0,
+        "maximumSpeed": 30000.0,
+        "solveSpeed": false,
+        "autoSpeedMode": false,
+        "isentropicEfficiency": 0.75,
+        "usePolytropicCalc": false,
+        "compressorChart": {
+          "chartType": "simple",
+          "class": "CompressorChart",
+          "useCompressorChart": false,
+          "headUnit": "meter",
+          "useRealKappa": false,
+          "surgeCurve": {
+            "active": false
+          },
+          "stoneWallCurve": {
+            "active": false
+          }
+        },
+        "antiSurge": {
+          "active": false,
+          "surge": false,
+          "surgeControlFactor": 1.05,
+          "currentSurgeFraction": 0.0,
+          "controlStrategy": "PROPORTIONAL",
+          "minimumRecycleFlow": 0.0,
+          "maximumRecycleFlow": 1.7976931348623157E308,
+          "valvePosition": 0.0,
+          "valveResponseTime": 2.0,
+          "valveRateLimit": 0.5,
+          "targetValvePosition": 0.0,
+          "surgeControlLineOffset": 0.1,
+          "useHotGasBypass": false,
+          "hotGasBypassFlow": 0.0,
+          "surgeWarningMargin": 0.08,
+          "predictiveHorizon": 5.0
+        }
+      }
+    },
+    {
+      "type": "Heater",
+      "name": "Gas heater",
+      "inlet": "Blower.outlet",
+      "properties": {
+        "outletTemperature": [
+          383.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "Mixer",
+      "name": "Stripper contact",
+      "inlets": [
+        "Regenerator.liquidOut",
+        "Gas heater.outlet"
+      ]
+    },
+    {
+      "type": "Separator",
+      "name": "Stripper",
+      "inlet": "Stripper contact.outlet",
+      "properties": {
+        "internalDiameter": 1.0,
+        "separatorLength": 5.0
+      }
+    },
+    {
+      "type": "Heater",
+      "name": "Lean cooler",
+      "inlet": "HEX1.outlet1",
+      "properties": {
+        "outletTemperature": [
+          313.15,
+          "K"
+        ]
+      }
+    },
+    {
+      "type": "Calculator",
+      "name": "TEG makeup calculator",
+      "properties": {
+        "calculatorInputs": [
+          "Inlet separator.liquidOut",
+          "Inlet separator.waterOut",
+          "Combined dry gas.outlet",
+          "Flash drum.gasOut",
+          "Flash drum.liquidOut",
+          "Overhead separation.waterOut",
+          "Overhead separation.liquidOut",
+          "Purge.split1",
+          "Inlet separator B.liquidOut",
+          "Inlet separator B.waterOut"
+        ],
+        "calculatorOutput": "boundary_TEG_makeup"
+      }
+    },
+    {
+      "type": "Mixer",
+      "name": "Makeup mixer",
+      "inlets": [
+        "Lean cooler.outlet",
+        "boundary_TEG_makeup"
+      ]
+    },
+    {
+      "type": "Pump",
+      "name": "Lean pump",
+      "inlet": "Makeup mixer.outlet",
+      "properties": {
+        "outletPressure": 50.0,
+        "isentropicEfficiency": 0.75
+      }
+    },
+    {
+      "type": "Recycle",
+      "name": "Lean recycle",
+      "inlet": "Lean pump.outlet",
+      "outlet": "Lean",
+      "properties": {
+        "flowTolerance": 2.0E-6,
+        "compositionTolerance": 5.0E-7,
+        "temperatureTolerance": 2.0E-4,
+        "pressureTolerance": 1.0E-5,
+        "priority": 100,
+        "maxIterations": 10,
+        "accelerationMethod": "DIRECT_SUBSTITUTION",
+        "wegsteinQMin": -5.0,
+        "wegsteinQMax": 0.0,
+        "wegsteinDelayIterations": 2,
+        "downstreamProperty": [
+          "flow rate"
+        ]
+      }
+    },
+    {
+      "type": "Recycle",
+      "name": "Vapour recycle",
+      "inlet": "Stripper.gasOut",
+      "outlet": "Vapour",
+      "properties": {
+        "flowTolerance": 2.0E-6,
+        "compositionTolerance": 5.0E-7,
+        "temperatureTolerance": 2.0E-4,
+        "pressureTolerance": 1.0E-5,
+        "priority": 100,
+        "maxIterations": 10,
+        "accelerationMethod": "DIRECT_SUBSTITUTION",
+        "wegsteinQMin": -5.0,
+        "wegsteinQMax": 0.0,
+        "wegsteinDelayIterations": 2
+      }
+    },
+    {
+      "type": "Recycle",
+      "name": "Hot recycle",
+      "inlet": "Stripper.liquidOut",
+      "outlet": "Hot",
+      "properties": {
+        "flowTolerance": 2.0E-6,
+        "compositionTolerance": 5.0E-7,
+        "temperatureTolerance": 2.0E-4,
+        "pressureTolerance": 1.0E-5,
+        "priority": 100,
+        "maxIterations": 10,
+        "accelerationMethod": "DIRECT_SUBSTITUTION",
+        "wegsteinQMin": -5.0,
+        "wegsteinQMax": 0.0,
+        "wegsteinDelayIterations": 2
+      }
+    },
+    {
+      "type": "Recycle",
+      "name": "Intermediate recycle",
+      "inlet": "HEX2.outlet1",
+      "outlet": "Intermediate",
+      "properties": {
+        "flowTolerance": 2.0E-6,
+        "compositionTolerance": 5.0E-7,
+        "temperatureTolerance": 2.0E-4,
+        "pressureTolerance": 1.0E-5,
+        "priority": 100,
+        "maxIterations": 10,
+        "accelerationMethod": "DIRECT_SUBSTITUTION",
+        "wegsteinQMin": -5.0,
+        "wegsteinQMax": 0.0,
+        "wegsteinDelayIterations": 2
+      }
+    }
+  ]
+}
