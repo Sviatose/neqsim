@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,20 +60,9 @@ public class Validator {
   static final String PIPE_NO_PRESSURE_LEFT = "PIPE_NO_PRESSURE_LEFT";
   /** Issue code for a two-fluid pipe that did not converge. */
   static final String PIPE_NOT_CONVERGED = "PIPE_NOT_CONVERGED";
-  /** Issue code for a pump with too little suction head. */
-  static final String PUMP_CAVITATION = "PUMP_CAVITATION";
 
   /** How to correct equipment that is used outside its duty, by code. */
-  static final Map<String, String> DUTY_REMEDIATION = Map.of(ProcessValidator.COMPRESSOR_LIQUID_INLET,
-      "Put a scrubber before the compressor and use its gas outlet, or set wetGas to true for a wet gas compressor",
-      ProcessValidator.COMPRESSOR_PRESSURE_DROP, "Raise the outlet pressure, or use an Expander or a valve",
-      ProcessValidator.COMPRESSOR_DISCHARGE_TEMPERATURE, "Use more stages with cooling, or check the outlet pressure",
-      ProcessValidator.COMPRESSOR_OUTSIDE_MAP,
-      "Change flow, recycle, pressure or the map. Head, efficiency and power are extended outside the data",
-      ProcessValidator.COMPRESSOR_NEAR_SURGE, "Check the surge control margin, and use recycle if it is needed",
-      ProcessValidator.COOLER_HEATS, "Check the outlet temperature, or use a Heater", ProcessValidator.HEATER_COOLS,
-      "Check the outlet temperature, or use a Cooler", ProcessValidator.PUMP_GAS_INLET,
-      "Use the liquid outlet of a separator, or cool the liquid before the pump");
+  static final Map<String, String> DUTY_REMEDIATION = dutyRemediation();
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
 
@@ -101,6 +91,34 @@ public class Validator {
    * Private constructor — all methods are static.
    */
   private Validator() {
+  }
+
+  /**
+   * Lists how to correct equipment that is used outside its duty.
+   *
+   * @return unmodifiable map from issue code to advice
+   */
+  private static Map<String, String> dutyRemediation() {
+    Map<String, String> advice = new HashMap<>();
+    advice.put(ProcessValidator.COMPRESSOR_LIQUID_INLET,
+        "Put a scrubber before the compressor and use its gas outlet, or set wetGas to true for a wet gas compressor");
+    advice.put(ProcessValidator.COMPRESSOR_PRESSURE_DROP, "Raise the outlet pressure, or use an Expander or a valve");
+    advice.put(ProcessValidator.EXPANDER_PRESSURE_RISE, "Lower the outlet pressure, or use a Compressor");
+    advice.put(ProcessValidator.COMPRESSOR_DISCHARGE_TEMPERATURE,
+        "Use more stages with cooling, or check the outlet pressure");
+    advice.put(ProcessValidator.COMPRESSOR_OUTSIDE_MAP,
+        "Change flow, recycle, pressure or the map. Head, efficiency and power are extended outside the data");
+    advice.put(ProcessValidator.COMPRESSOR_NEAR_SURGE,
+        "Check the surge control margin, and use recycle if it is needed");
+    advice.put(ProcessValidator.COOLER_HEATS, "Check the outlet temperature, or use a Heater");
+    advice.put(ProcessValidator.HEATER_COOLS, "Check the outlet temperature, or use a Cooler");
+    advice.put(ProcessValidator.PUMP_GAS_INLET,
+        "Use the liquid outlet of a separator, or cool the liquid before the pump");
+    advice.put(ProcessValidator.COOLER_NEEDS_COLD_UTILITY,
+        "Specify a colder utility and check both terminal approaches");
+    advice.put(ProcessValidator.COOLER_CRITICAL_REGION,
+        "Check the phase envelope and consider a cascade or another refrigerant");
+    return Collections.unmodifiableMap(advice);
   }
 
   /**
@@ -331,6 +349,9 @@ public class Validator {
   private static final Set<String> UNIT_LEVEL_KEYS = Collections
       .unmodifiableSet(new HashSet<String>(Arrays.asList("type", "name", "tagName", "inlet", "inlets", "properties",
           "fluidRef", "composition", "description", "comment", "flowRate", "temperature", "pressure")));
+
+  /** Configuration read directly by JsonProcessBuilder for a catalogue gas turbine only. */
+  static final Set<String> TURBINE_KEYS = Set.of("catalogModel", "compressors", "shaft");
 
   /** Wrapper keys under which callers sometimes nest the actual definition. */
   private static final List<String> WRAPPER_KEYS = Collections
@@ -604,6 +625,20 @@ public class Validator {
             || unit.has("inlets")) {
           issues.add(Issue.error("INVALID_TRANSITION_INLET", "StreamTransition needs exactly one feed",
               "Use a single inlet reference or an inter-area link"));
+        }
+      }
+      if (unit.has("type") && "GasTurbineUnit".equalsIgnoreCase(unit.get("type").getAsString())) {
+        String name = unit.has("name") ? unit.get("name").getAsString() : "GasTurbineUnit_" + (i + 1);
+        if (unit.has("properties") && unit.get("properties").isJsonObject()
+            && !Collections.disjoint(unit.getAsJsonObject("properties").keySet(), TURBINE_KEYS)) {
+          issues.add(Issue.error("MISPLACED_TURBINE_CONFIGURATION", "Turbine '" + name + "' has nested configuration",
+              "Put catalogModel, compressors and shaft beside type and name, outside properties."));
+        }
+        if (unit.has("compressors") && unit.get("compressors").isJsonArray()
+            && !unit.getAsJsonArray("compressors").isEmpty() && !unit.has("inlet") && !unit.has("inlets")
+            && !externallyFedUnits.contains(name)) {
+          issues.add(Issue.error("MISSING_TURBINE_FUEL", "Loaded turbine '" + name + "' needs a fuel stream",
+              "Set inlet to a fuel stream with a positive lower heating value. The compressors list supplies shaft demand."));
         }
       }
       validateInletReferences(unit, i, allNames, externallyFedUnits, issues);
@@ -972,7 +1007,8 @@ public class Validator {
     for (Map.Entry<String, JsonElement> entry : unit.entrySet()) {
       String key = entry.getKey();
       boolean recycleOutlet = "outlet".equals(key) && "Recycle".equalsIgnoreCase(type);
-      if (!UNIT_LEVEL_KEYS.contains(key) && !key.startsWith("_") && !recycleOutlet) {
+      boolean turbineSetting = "GasTurbineUnit".equalsIgnoreCase(type) && TURBINE_KEYS.contains(key);
+      if (!UNIT_LEVEL_KEYS.contains(key) && !key.startsWith("_") && !recycleOutlet && !turbineSetting) {
         misplaced.add(key);
       }
     }
@@ -1147,14 +1183,10 @@ public class Validator {
     issues.addAll(twoFluidPipeIssues(process));
     issues.addAll(temperatureCrossIssues(process));
     issues.addAll(equipmentDutyIssues(process));
-    for (neqsim.process.equipment.ProcessEquipmentInterface unit : process.getUnitOperations()) {
-      String problem = unit instanceof neqsim.process.equipment.pump.Pump && unit.isActive()
-          ? ((neqsim.process.equipment.pump.Pump) unit).getCavitationMessage()
-          : null;
-      if (problem != null) {
-        issues.add(Issue.warning(PUMP_CAVITATION, problem,
-            "Give suctionLiquidHeight and suctionLinePressureDrop when they are known"));
-      }
+    issues.addAll(heatCapacityIssues(process));
+    for (ProcessValidator.ValidationIssue issue : ProcessValidator.pumpSuctionIssues(process)) {
+      issues.add(Issue.warning(issue.code, issue.message,
+          "Give suctionLiquidHeight and suctionLinePressureDrop when they are known"));
     }
     issues.sort(Comparator.comparing(issue -> !"error".equals(issue.severity)));
     return issues;
@@ -1175,6 +1207,36 @@ public class Validator {
       String severity = issue.severity == ProcessValidator.Severity.ERROR ? "error"
           : issue.severity == ProcessValidator.Severity.INFO ? "info" : "warning";
       issues.add(new Issue(severity, issue.code, issue.message, DUTY_REMEDIATION.get(issue.code)));
+    }
+    return issues;
+  }
+
+  /**
+   * Checks the solved process for components without ideal gas heat capacity.
+   *
+   * @param process solved process
+   * @return a warning for each such component
+   */
+  static List<Issue> heatCapacityIssues(ProcessSystem process) {
+    List<Issue> issues = new ArrayList<>();
+    for (ProcessValidator.ValidationIssue issue : ProcessValidator.heatCapacityIssues(process)) {
+      issues.add(Issue.warning(issue.code, issue.message,
+          "Do not use the duties or energy balances. Use a similar component that has the data"));
+    }
+    return issues;
+  }
+
+  /**
+   * Names the feed streams without flow, as the likely cause of an open mass balance or an open recycle.
+   *
+   * @param process solved process
+   * @return a warning for each such feed
+   */
+  static List<Issue> emptyFeedIssues(ProcessSystem process) {
+    List<Issue> issues = new ArrayList<>();
+    for (ProcessValidator.ValidationIssue issue : ProcessValidator.emptyFeedIssues(process)) {
+      issues.add(Issue.warning(issue.code, issue.message,
+          "Check the flowRate of this stream before the recycles and the unit specifications"));
     }
     return issues;
   }

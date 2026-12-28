@@ -664,7 +664,7 @@ public class RecycleController implements Serializable {
    * @param z proposed overall mole fractions
    * @return whether the phase amounts reproduce the proposed composition
    */
-  private static boolean closesMaterialBalance(SystemInterface fluid, double[] z) {
+  static boolean closesMaterialBalance(SystemInterface fluid, double[] z) {
     for (int i = 0; i < z.length; i++) {
       double overall = 0.0;
       for (int phase = 0; phase < fluid.getNumberOfPhases(); phase++) {

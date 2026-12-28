@@ -1,8 +1,8 @@
 ---
 name: neqsim-process-safety
-version: "1.7.1"
+version: "1.7.2"
 description: "Process safety methodology - barriers, PSFs/SCEs, HAZOP, LOPA, SIL per IEC 61511, integrated safety response, change revalidation, bow-tie, risk matrix, TR3001 overpressure studies, trapped-liquid rupture. USE WHEN: a task needs barrier registers, hazard identification, LOPA, SIF SIL assignment, ESD/blowdown/relief/flare evidence, safety revalidation, overpressure governing cases, PFP demand or risk evaluation. Anchors on neqsim.process.safety.barrier, .risk, .overpressure, .rupture."
-last_verified: "2026-12-25"
+last_verified: "2026-12-27"
 requires:
   java_packages: [neqsim.process.safety.barrier, neqsim.process.safety.risk, neqsim.process.safety.overpressure, neqsim.process.safety.rupture, neqsim.process.safety.risk.sis.nog070, neqsim.process.safety.esd, neqsim.process.safety.api14c, neqsim.process.safety.compliance]
 ---
@@ -77,6 +77,8 @@ Recommended sequence:
    material grade, flange class, fire basis, PFP endurance, relief availability,
    acceptance criteria, and evidence gaps.
 3. Use `TrappedInventoryCalculator` to calculate trapped mass and volume.
+   For a blowdown, give `DepressurizationSimulator` `createDepressurizationFluid()` with the gas volume when the
+   section has no liquid, and `createTotalInventoryFluid()` with the total volume when it has.
 4. Use `FireExposureScenario`, `MaterialStrengthCurve`, and
    `TrappedLiquidFireRuptureStudy` to calculate event times and limiting mode.
 5. Convert outputs to `SafetySystemDemand` for PFP checks and to
@@ -174,6 +176,10 @@ Three heuristics that repeatedly decide the outcome:
   set purely by the open area of the level-control valve, not by downstream
   pressure. When the valve Cv is unknown, present a 2″–8″ equivalent-diameter
   sensitivity rather than picking one number.
+  Give `GasBlowbyAnalyzer.setGas` the gas or the whole separator content: the class
+  flashes it and uses only the gas phase, and stops when there is no gas. Its nozzle
+  formula is for ideal gas. Against an isentropic nozzle with SRK at 40 °C it is 4 %
+  low for methane at 80 to 150 bara and 15 % low for CO2 at 60 bara, so add a margin.
 - **A thick-walled vessel does not reach MDMT during blowdown.** Model the wall
   (`setWall(mass, area, cp, htc)`); several hundred tonnes of steel keeps the
   metal near ambient. The cold spot is the BDV/PSV tail pipe — check it with an
@@ -544,8 +550,8 @@ ReliefScenario blocked = new BlockedOutletRelief().setName("Blocked gas outlet")
 ReliefScenario fire = new FireCaseRelief().setName("Pool fire")
     .setVesselDiameterM(2.0).setWettedHeightM(3.0)     // or setWettedAreaM2(..)
     .setHasDrainage(true).setHasFireFighting(true)
-    .setLatentHeatJPerKg(350000.0).setReliefPressureBara(60.0)
-    .setReliefTemperatureC(120.0).setFluid(gas).calculate();
+    .setReliefPressureBara(60.0)
+    .setFluid(vesselLiquid).calculate();              // latent heat from the vessel liquid
 
 // 2. Engine: governing case + sizing + acceptance
 ProtectedItem item = new ProtectedItem("V-100", 100.0)   // tag, MAWP [bara]
@@ -573,6 +579,13 @@ disposal.getGoverningContributor();
 
 - Cause calculators: `BlockedOutletRelief`, `CheckValveLeakRelief`,
   `ControlValveFailureRelief`, `TubeRuptureRelief`, `FireCaseRelief`.
+- Always supply the fluid. Without it the leak and valve classes can only assume gas, and the fire
+  class uses 350 kJ/kg. With it, liquid, two-phase and dense gas (Z below 0.8) get the real flow, and
+  the scenario has the phase after the restriction. Search the assumptions for `WARNING`.
+- `FireCaseRelief`: give the vessel content, not a gas sample. The latent heat is found at the bubble
+  point for the relief pressure. Set `setLatentHeatJPerKg` only when you have a better value.
+- `ControlValveFailureRelief.setCv` uses IEC 60534-2-1 with xT 0.75 and FL 0.90. Set
+  `setPressureDropRatioFactor` and `setLiquidPressureRecoveryFactor` from the valve data sheet.
 - Mark double-jeopardy cases non-credible with `.credible(false)` to exclude
   them from governing-case selection.
 - `TR3001ComplianceChecker` emits six findings: credible scenarios (SR-26500),
