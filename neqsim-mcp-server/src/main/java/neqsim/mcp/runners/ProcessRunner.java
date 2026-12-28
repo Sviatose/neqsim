@@ -68,7 +68,8 @@ public class ProcessRunner {
   private static final Map<String, String> SOLVED_PROCESS_PHASES = Map.of("VALVE_PRESSURE_RISE", "valvePressure",
       "EJECTOR_BREAKDOWN", "ejectorPressure", Validator.SINGLE_PHASE_PIPE_MODEL, "pipePhases",
       Validator.HX_TEMPERATURE_CROSS, "exchangerTemperatures", Validator.PUMP_CAVITATION, "pumpSuction",
-      Validator.PIPE_NO_PRESSURE_LEFT, "pipePressure", Validator.PIPE_NOT_CONVERGED, "pipeConvergence");
+      Validator.PIPE_NO_PRESSURE_LEFT, "pipePressure", Validator.PIPE_NOT_CONVERGED, "pipeConvergence",
+      ProcessValidator.MISSING_HEAT_CAPACITY, "heatCapacity");
 
   /**
    * Private constructor — all methods are static.
@@ -441,6 +442,12 @@ public class ProcessRunner {
         validationIssues.add(issue.toJson());
         provenance.addLimitation(issue.message);
       }
+      if (!unsolved.isEmpty() || !process.getFailedMassBalance().isEmpty()) {
+        for (Validator.Issue issue : Validator.emptyFeedIssues(process)) {
+          validationIssues.add(issue.toJson());
+          addWarning.accept(issue.code + ": " + issue.message);
+        }
+      }
       if (request.has("reliefCases")) {
         simObj.add("reliefCases", processReliefCases(request, process, null));
         copyReliefWarnings(simObj);
@@ -544,7 +551,7 @@ public class ProcessRunner {
       }
     }
     if (balanceFailed) {
-      summary = "One or more units failed the configured mass-balance threshold";
+      summary = "One or more units failed the configured mass-balance threshold" + describeEmptyFeeds(validationIssues);
       validation = ApiEnvelope.validationStatus(false, "massBalance", summary);
       validation.add("issues", validationIssues != null ? validationIssues : new JsonArray());
     }
@@ -561,6 +568,25 @@ public class ProcessRunner {
     String verdict = failed ? "failed" : unitsUnsolved || solvedIssue != null ? "warning" : "passed";
     ApiEnvelope.applyStandardFields(simObj, "runProcess", provenance, validation,
         ApiEnvelope.qualityGate(verdict, summary, true));
+  }
+
+  /**
+   * Adds the feeds without flow to the summary of an open mass balance, because they are the likely cause.
+   *
+   * @param validationIssues all issues of the response, or {@code null}
+   * @return text to append, empty when every feed has flow
+   */
+  private static String describeEmptyFeeds(JsonArray validationIssues) {
+    StringBuilder text = new StringBuilder();
+    if (validationIssues != null) {
+      for (JsonElement element : validationIssues) {
+        JsonObject issue = element.getAsJsonObject();
+        if (issue.has("code") && ProcessValidator.EMPTY_FEED.equals(issue.get("code").getAsString())) {
+          text.append(". ").append(issue.get("message").getAsString());
+        }
+      }
+    }
+    return text.toString();
   }
 
   /**
@@ -644,6 +670,7 @@ public class ProcessRunner {
       String requestJson) {
     JsonObject exported = exporter.toJsonObject(process);
     JsonObject request = JsonParser.parseString(requestJson).getAsJsonObject();
+    retainTurbineConfiguration(request, exported);
     if (request.has("autoSizing")) {
       exported.add("autoSizing", request.get("autoSizing"));
     }
@@ -657,6 +684,36 @@ public class ProcessRunner {
       }
     }
     return GSON.toJson(exported);
+  }
+
+  /**
+   * Keep the builder-only turbine wiring in the replay definition. The generic exporter knows only its fuel inlet.
+   *
+   * @param request validated process definition
+   * @param exported live process definition
+   */
+  private static void retainTurbineConfiguration(JsonObject request, JsonObject exported) {
+    if (!request.has("process") || !exported.has("process")) {
+      return;
+    }
+    for (JsonElement element : request.getAsJsonArray("process")) {
+      JsonObject source = element.getAsJsonObject();
+      if (!"GasTurbineUnit".equalsIgnoreCase(source.get("type").getAsString()) || !source.has("name")) {
+        continue;
+      }
+      for (JsonElement item : exported.getAsJsonArray("process")) {
+        JsonObject target = item.getAsJsonObject();
+        if (source.get("name").equals(target.get("name"))
+            && "GasTurbineUnit".equals(target.get("type").getAsString())) {
+          for (String key : Validator.TURBINE_KEYS) {
+            if (source.has(key)) {
+              target.add(key, source.get(key));
+            }
+          }
+          break;
+        }
+      }
+    }
   }
 
   /**

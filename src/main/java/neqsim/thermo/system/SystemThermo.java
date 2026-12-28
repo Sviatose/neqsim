@@ -3118,7 +3118,16 @@ public abstract class SystemThermo implements SystemInterface {
     double conversionFactor = 1.0;
     switch (exergyUnit) {
     case "J":
+    case "W":
       conversionFactor = 1.0;
+      break;
+    case "kJ":
+    case "kW":
+      conversionFactor = 1.0e-3;
+      break;
+    case "MJ":
+    case "MW":
+      conversionFactor = 1.0e-6;
       break;
     case "J/mol":
       conversionFactor = 1.0 / getTotalNumberOfMoles();
@@ -3130,7 +3139,8 @@ public abstract class SystemThermo implements SystemInterface {
       conversionFactor = 1.0 / getTotalNumberOfMoles() / getMolarMass() / 1000.0;
       break;
     default:
-      break;
+      throw new IllegalArgumentException(
+          "Exergy unit not supported: " + exergyUnit + ". Use J, kJ, MJ, W, kW, MW, J/mol, J/kg or kJ/kg");
     }
     return refExergy * conversionFactor;
   }
@@ -6404,6 +6414,9 @@ public abstract class SystemThermo implements SystemInterface {
    */
   @Override
   public void setTotalFlowRate(double flowRate, String flowunit) {
+    if (flowRate < 0.0) {
+      logger.warn("Negative flow rate {} {} is set to zero", flowRate, flowunit);
+    }
     AqueousTracerState previousTracers = aqueousTracerState;
     if (previousTracers == null) {
       setCarrierFlowRate(flowRate, flowunit);
@@ -6525,10 +6538,8 @@ public abstract class SystemThermo implements SystemInterface {
   @Override
   public void setTotalNumberOfMoles(double totalNumberOfMoles) {
     if (totalNumberOfMoles < 0) {
-      /*
-       * throw new RuntimeException(new neqsim.util.exception.InvalidInputException(this, "setTotalNumberOfMoles",
-       * "totalNumberOfMoles", "can not be less than 0."));
-       */
+      // Solvers can step below zero, so the amount is limited here. The input is refused in Stream.setFlowRate.
+      logger.warn("Negative total number of moles {} is set to zero", totalNumberOfMoles);
       totalNumberOfMoles = 0;
     }
     if (aqueousTracerState != null) {

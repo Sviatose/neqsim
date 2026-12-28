@@ -1,7 +1,7 @@
 ---
 name: neqsim-field-development
 description: "Field development workflows, concept selection, and integrated project evaluation using NeqSim. USE WHEN: performing field development studies, concept screening, tieback analysis, production forecasting, or integrated field planning. Covers the full lifecycle from discovery through operations with NeqSim's field development classes."
-last_verified: "2026-12-26"
+last_verified: "2026-12-27"
 ---
 
 # NeqSim Field Development Skill
@@ -271,7 +271,13 @@ double vrr = reservoir.getVoidageReplacementRatio("North");        // NaN if no 
 
 Bo = reservoir volume of the compartment fluid / stock-tank oil (15 C, 1.01325 bara); Bg uses the
 gas liberated at standard conditions (or the supplied injection fluid); flashes are cached per
-pressure band (`setFvfPressureBand`). Verified by `MultiCompartmentReservoirFvfTest`; see
+pressure band (`setFvfPressureBand`).
+
+Total compressibility follows the compartment fluid unless `setCompressibility` fixes it. Do not fix it
+for a gas compartment: it is about 1/p and must change during depletion. For an aquifer use a CPA fluid or
+fix the value (about 9e-5 1/bar with rock). `runTimeStep` throws `IllegalStateException` when the rate would
+take a compartment below 1 bara; reduce the rate. Verified by `MultiCompartmentReservoirFvfTest` and
+`MultiCompartmentReservoirCompressibilityTest`; see
 `docs/process/out_of_zone_injection.md`.
 
 ### Well Performance (IPR/VLP Nodal Analysis)
@@ -288,8 +294,14 @@ well.setWellheadPressure(50.0, "bara");
 well.run();
 
 double operatingRate = well.getOperatingFlowRate("Sm3/day");
-double operatingBHP = well.getOperatingBHP("bara");
+double operatingBHP = well.getBottomHolePressure("bara");
+boolean solved = well.isOperatingPointConverged();  // always check this
 ```
+
+Without a process unit, `TubingPerformance.findOperatingPoint(wellFlow, whp, "bara")` (reservoir package) gives the rate in
+Sm3/day and the bottom-hole pressure for every `WellFlow` inflow model. Rate 0 means that the well can not flow, and NaN
+that no solution was found. It also finds the flowing point of wells that can not start alone. In NeqSim 3.32.0 and older
+it always gives 0 for gas wells and for wells without a productivity index: use `WellSystem` there.
 
 ### Production Network
 

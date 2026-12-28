@@ -55,6 +55,7 @@ import neqsim.process.dynamics.TransientStepTransaction;
 import neqsim.process.dynamics.TransientTransactionCoverage;
 import neqsim.process.equipment.EquipmentEnum;
 import neqsim.process.equipment.EquipmentFactory;
+import neqsim.process.equipment.ExergyBalance;
 import neqsim.process.equipment.ProcessEquipmentBaseClass;
 import neqsim.process.equipment.ProcessEquipmentInterface;
 import neqsim.process.equipment.TwoPortEquipment;
@@ -2313,6 +2314,132 @@ public class ProcessSystem extends SimulationBaseClass {
           neqsim.process.equipment.pump.Pump.class, neqsim.process.equipment.expander.Expander.class));
 
   /**
+   * Identifies stationary recycle components after the first physical pass. A shared upstream feed is fixed during
+   * iteration and a downstream mixer cannot affect its suppliers. A path from another iterative component, however, can
+   * still change the inlet on a later pass.
+   *
+   * @param section hybrid units in execution order
+   * @return equipment that can be omitted for the rest of this invocation, compared by identity
+   */
+  private java.util.Set<ProcessEquipmentInterface> stationaryRecycleUnits(List<ProcessEquipmentInterface> section) {
+    // Compressor deferral finishes its units outside the pass loop and a product tolerance replaces the bulk recycle
+    // criteria. Neither has been qualified together with omitted loops. Registered controllers are not process units,
+    // so the equipment check below cannot see what they change.
+    if (!deferPostRecycleUnits || deferLoopCompressors || recycleController.isUseCoordinatedAcceleration()
+        || !recycleController.getToleranceProducts().isEmpty()
+        || (controllerDevices != null && !controllerDevices.isEmpty())) {
+      return Collections.emptySet();
+    }
+    Map<ProcessEquipmentInterface, Integer> order = new IdentityHashMap<>();
+    int recycles = 0;
+    int priority = 0;
+    for (int i = 0; i < section.size(); i++) {
+      ProcessEquipmentInterface unit = section.get(i);
+      if (unit instanceof Recycle) {
+        Recycle recycle = (Recycle) unit;
+        if (unit.getClass() != Recycle.class || recycle.isAdaptiveAcceleration() || recycle.isFlowAcceleration()
+            || recycle.getAccelerationMethod() != neqsim.process.equipment.util.AccelerationMethod.DIRECT_SUBSTITUTION
+            || (recycles > 0 && priority != recycle.getPriority())) {
+          return Collections.emptySet();
+        }
+        priority = recycle.getPriority();
+        recycles++;
+      }
+      order.put(unit, i);
+    }
+    if (recycles < 2) {
+      return Collections.emptySet();
+    }
+
+    ProcessGraph graph = buildGraph();
+    for (ProcessEquipmentInterface unit : unitOperations) {
+      if ((unit.getClass() != Recycle.class && !STREAM_ONLY_EQUIPMENT.contains(unit.getClass()))
+          || graph.getNode(unit) == null || ((ProcessEquipmentBaseClass) unit).isSetEnergyStream()) {
+        return Collections.emptySet();
+      }
+      // A stream that wraps another stream writes its flashed fluid back to it, and the graph has no edge for that.
+      // With a specification other than TP the write changes the wrapped stream after its loop was judged settled.
+      if (unit instanceof neqsim.process.equipment.stream.Stream && !unit.getInletStreams().isEmpty()
+          && !"TP".equals(unit.getSpecification())) {
+        return Collections.emptySet();
+      }
+    }
+    for (ProcessEdge edge : graph.getEdges()) {
+      if (edge.getEdgeType() != ProcessEdge.EdgeType.MATERIAL && edge.getEdgeType() != ProcessEdge.EdgeType.RECYCLE) {
+        return Collections.emptySet();
+      }
+    }
+
+    java.util.Set<ProcessEquipmentInterface> finished = Collections.newSetFromMap(new IdentityHashMap<>());
+    ProcessGraph.SCCResult components = graph.findStronglyConnectedComponents();
+    Map<ProcessNode, Integer> membership = components.getNodeToComponent();
+    // The hybrid plan puts the tear last within a loop. Propagate settled inputs in actual execution
+    // order. An upstream stage may share a graph level with a recycle yet have no varying inputs.
+    for (ProcessEquipmentInterface unit : section) {
+      ProcessNode current = graph.getNode(unit);
+      List<ProcessNode> loop = components.getComponents().get(membership.get(current));
+      if ((unit instanceof Recycle || loop.size() == 1) && hasStationaryInputs(loop, order, membership, finished)) {
+        for (ProcessNode node : loop) {
+          finished.add(node.getEquipment());
+        }
+      }
+    }
+    return finished;
+  }
+
+  /**
+   * Checks a component and its directed inputs. After cutting the recycle edge, every internal producer must have run
+   * before its consumer. An external input must be fixed for the rest of this solve.
+   *
+   * @param loop strongly connected component of the process graph
+   * @param order position of each unit in the hybrid iteration
+   * @param membership component index of each graph node
+   * @param finished equipment that has settled earlier in this pass
+   * @return true for a fixed acyclic stage or a physically confirmed single-tear loop
+   */
+  private boolean hasStationaryInputs(List<ProcessNode> loop, Map<ProcessEquipmentInterface, Integer> order,
+      Map<ProcessNode, Integer> membership, java.util.Set<ProcessEquipmentInterface> finished) {
+    Recycle tear = null;
+    for (ProcessNode node : loop) {
+      ProcessEquipmentInterface unit = node.getEquipment();
+      Integer position = order.get(unit);
+      if (position == null || !unit.isActive() || unit.isLockedInactive() || node.getIncomingEdges().isEmpty()) {
+        return false;
+      }
+      if (unit instanceof Recycle) {
+        if (tear != null) {
+          return false;
+        }
+        tear = (Recycle) unit;
+      }
+      for (ProcessEdge edge : node.getIncomingEdges()) {
+        ProcessNode source = edge.getSource();
+        Integer predecessor = order.get(source.getEquipment());
+        if (predecessor == null) {
+          continue;
+        }
+        boolean internal = membership.get(node).equals(membership.get(source));
+        if (internal && source.getEquipment() instanceof Recycle) {
+          continue;
+        }
+        if (predecessor >= position || (!internal && !finished.contains(source.getEquipment()))) {
+          return false;
+        }
+      }
+    }
+    if (loop.size() == 1) {
+      return tear == null;
+    }
+    // The controller's accepted-state test also covers selected components and aqueous tracers, which can still move
+    // while the bulk residuals are zero. It scales with the configured tolerances, so the absolute floor is kept too:
+    // a loop is omitted only when another pass could not change it.
+    final double floor = 1e-12;
+    return tear != null && RecycleController.hasReusableAcceptedState(tear) && Math.abs(tear.getErrorFlow()) <= floor
+        && Math.abs(tear.getErrorComposition()) <= floor && Math.abs(tear.getErrorTemperature()) <= floor
+        && Math.abs(tear.getErrorPressure()) <= floor;
+  }
+
+  /**
    * Finds the units of the iterative section that lie downstream of every recycle loop.
    *
    * <p>
@@ -2700,6 +2827,7 @@ public class ProcessSystem extends SimulationBaseClass {
       recycleController.init();
 
       // Iterate until convergence
+      java.util.Set<ProcessEquipmentInterface> finished = Collections.emptySet();
       boolean isConverged = true;
       int iter = 0;
       int settledPasses = 0;
@@ -2720,6 +2848,9 @@ public class ProcessSystem extends SimulationBaseClass {
           }
           if (loopBudget.checkStop(null)) {
             break;
+          }
+          if (finished.contains(unit)) {
+            continue;
           }
           if (!(unit instanceof Recycle)) {
             try {
@@ -2811,6 +2942,10 @@ public class ProcessSystem extends SimulationBaseClass {
         }
         if (!isConverged && loopBudget.getStallWindow() > 0 && !loopBudget.isTripped()) {
           stallTracker.record(normalizedLoopResidual(plan.iterativeSection, true), iter);
+        }
+        if (iter == 1 && !isConverged && !requireRecycleConfirmation && !loopBudget.isTripped()
+            && !Thread.currentThread().isInterrupted()) {
+          finished = stationaryRecycleUnits(plan.iterativeSection);
         }
       } while ((!isConverged || (iter < 2 && (requireRecycleConfirmation || hasAutoDeactivatedRecycle()))) && iter < 100
           && !Thread.currentThread().isInterrupted() && !loopBudget.checkStop(null));
@@ -7848,7 +7983,7 @@ public class ProcessSystem extends SimulationBaseClass {
   /**
    * Net change in stream exergy (outlet minus inlet) aggregated over all unit operations, using this system's
    * {@link #getSurroundingTemperature() surrounding temperature} as the dead state. The returned value is in the
-   * requested {@code unit} (supported values: {@code J, kJ, MJ, W, kW, MW}); unknown units fall back to J.
+   * requested {@code unit} (supported values: {@code J, kJ, MJ, W, kW, MW}); other units are refused.
    *
    * @param unit energy / power unit of the returned value
    * @return total exergy change across all units in the requested unit
@@ -7869,7 +8004,7 @@ public class ProcessSystem extends SimulationBaseClass {
     for (int i = 0; i < unitOperations.size(); i++) {
       exergyChangeJ += unitOperations.get(i).getExergyChange("J", surroundingTemperature);
     }
-    return convertEnergy(exergyChangeJ, unit);
+    return ExergyBalance.convertEnergy(exergyChangeJ, unit);
   }
 
   /**
@@ -7895,7 +8030,7 @@ public class ProcessSystem extends SimulationBaseClass {
     for (int i = 0; i < unitOperations.size(); i++) {
       destructionJ += unitOperations.get(i).getExergyDestruction("J", surroundingTemperature);
     }
-    return convertEnergy(destructionJ, unit);
+    return ExergyBalance.convertEnergy(destructionJ, unit);
   }
 
   /**
@@ -7938,44 +8073,61 @@ public class ProcessSystem extends SimulationBaseClass {
     }
     for (int i = 0; i < unitOperations.size(); i++) {
       ProcessEquipmentInterface op = unitOperations.get(i);
-      double dEJ = 0.0;
-      double dDestJ = 0.0;
-      try {
-        dEJ = op.getExergyChange("J", surroundingTemperature);
-      } catch (RuntimeException ex) {
-        logger.debug("getExergyChange failed for {}: {}", op.getName(), ex.getMessage());
-      }
-      try {
-        dDestJ = op.getExergyDestruction("J", surroundingTemperature);
-      } catch (RuntimeException ex) {
-        logger.debug("getExergyDestruction failed for {}: {}", op.getName(), ex.getMessage());
-      }
-      report.addEntry(new neqsim.process.util.exergy.ExergyAnalysisReport.Entry(op.getName(),
-          op.getClass().getSimpleName(), areaName, dEJ, dDestJ));
+      report.addEntry(createExergyEntry(op, surroundingTemperature, areaName));
     }
   }
 
   /**
-   * Convert a value in Joules to the requested unit.
+   * Calculates the row of one unit in the exergy report. A number that can not be calculated becomes NaN with a note,
+   * so that it is not mistaken for a unit without loss.
    *
-   * @param valueJ value in Joules (or watts, treated identically)
-   * @param unit target unit: J, kJ, MJ, W, kW, MW (unknown falls back to J)
-   * @return converted value
+   * @param unit unit operation
+   * @param surroundingTemperature dead-state temperature in K
+   * @param areaName area name, may be {@code null}
+   * @return row for the report
    */
-  private static double convertEnergy(double valueJ, String unit) {
-    if (unit == null) {
-      return valueJ;
+  private static neqsim.process.util.exergy.ExergyAnalysisReport.Entry createExergyEntry(ProcessEquipmentInterface unit,
+      double surroundingTemperature, String areaName) {
+    double exergyChange = Double.NaN;
+    double exergyDestruction = Double.NaN;
+    java.util.List<String> notes = new ArrayList<String>();
+    try {
+      exergyChange = unit.getExergyChange("J", surroundingTemperature);
+      if (Double.isNaN(exergyChange)) {
+        notes.add("exergy change has no value for this unit");
+      }
+    } catch (RuntimeException ex) {
+      logger.warn("Exergy change of {} could not be calculated", unit.getName(), ex);
+      notes.add("exergy change failed: " + ex.getMessage());
     }
-    if ("J".equals(unit) || "W".equals(unit)) {
-      return valueJ;
+    try {
+      exergyDestruction = unit.getExergyDestruction("J", surroundingTemperature);
+      if (Double.isNaN(exergyDestruction)) {
+        notes.add("exergy destruction has no value for this unit");
+      } else if (exergyDestruction == 0.0 && losesHeatOutsideBalance(unit, exergyChange, surroundingTemperature)) {
+        notes.add("entropy falls because heat leaves the unit; the loss is not included");
+      }
+    } catch (RuntimeException ex) {
+      logger.warn("Exergy destruction of {} could not be calculated", unit.getName(), ex);
+      notes.add("exergy destruction failed: " + ex.getMessage());
     }
-    if ("kJ".equals(unit) || "kW".equals(unit)) {
-      return valueJ / 1.0e3;
-    }
-    if ("MJ".equals(unit) || "MW".equals(unit)) {
-      return valueJ / 1.0e6;
-    }
-    return valueJ;
+    return new neqsim.process.util.exergy.ExergyAnalysisReport.Entry(unit.getName(), unit.getClass().getSimpleName(),
+        areaName, exergyChange, exergyDestruction, notes.isEmpty() ? null : String.join("; ", notes));
+  }
+
+  /**
+   * Tells if a unit has a loss of zero only because the heat it gives off is missing in its entropy balance. The
+   * entropy of the streams then falls. Falls below 10 % of the exergy change are taken as numerical noise.
+   *
+   * @param unit unit operation with a calculated loss of zero
+   * @param exergyChange exergy change of the unit in J
+   * @param surroundingTemperature dead-state temperature in K
+   * @return true if the zero should be explained in the report
+   */
+  private static boolean losesHeatOutsideBalance(ProcessEquipmentInterface unit, double exergyChange,
+      double surroundingTemperature) {
+    double entropyFall = -surroundingTemperature * unit.getEntropyProduction("J/K");
+    return entropyFall > Math.max(1.0, 0.1 * Math.abs(exergyChange));
   }
 
   /**
