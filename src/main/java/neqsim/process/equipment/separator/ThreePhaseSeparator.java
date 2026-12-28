@@ -575,7 +575,7 @@ public class ThreePhaseSeparator extends Separator {
     double pres = inletStreamMixer.getOutletStream().getPressure();
     if (Math.abs((lastEnthalpy - enthalpy) / enthalpy) < 1e-6 && Math.abs((lastFlowRate - flow) / flow) < 1e-6
         && Math.abs((lastPressure - pres) / pres) < 1e-6 && lastPressureDrop == getPressureDrop()
-        && sameAqueousTracerFeed()) {
+        && sameAqueousTracerFeed() && sameSplitFeed()) {
       setCalculationIdentifier(id);
       return;
     }
@@ -698,6 +698,7 @@ public class ThreePhaseSeparator extends Separator {
     lastFlowRate = flow;
     lastPressure = pres;
     lastPressureDrop = getPressureDrop();
+    rememberSplitFeed();
     lastAqueousTracerState = inletStreamMixer.getOutletStream().getFluid().getAqueousTracerState();
     if (getCalculateSteadyState()) {
       thermoSystem = thermoSystem2;
