@@ -349,6 +349,10 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
    */
   /** Inlet enthalpy cached for run-skip detection. */
   private transient volatile double lastEnthalpy;
+  /** Bulk mole fractions at the last successful split. Total mass and enthalpy do not fix composition. */
+  private transient double[] lastSplitComposition;
+  /** Component names in the order used for the cached fractions. */
+  private transient String[] lastSplitComponents;
   /** Inlet flow rate cached for run-skip detection. */
   private transient double lastFlowRate;
   /** Inlet pressure cached for run-skip detection. */
@@ -1298,6 +1302,8 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
     liquidVolume = snapshot.liquidVolume;
     gasVolume = snapshot.gasVolume;
     lastEnthalpy = snapshot.lastEnthalpy;
+    // The scalar snapshot does not include the composition of the mixed feed.
+    lastSplitComposition = null;
     lastFlowRate = snapshot.lastFlowRate;
     lastPressure = snapshot.lastPressure;
     lastPressureDrop = snapshot.lastPressureDrop;
@@ -1529,8 +1535,8 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
     double flow = inletStreamMixer.getOutletStream().getFlowRate("kg/hr");
     double pres = inletStreamMixer.getOutletStream().getPressure();
     if (Math.abs((lastEnthalpy - enthalpy) / enthalpy) < 1e-6 && Math.abs((lastFlowRate - flow) / flow) < 1e-6
-        && Math.abs((lastPressure - pres) / pres) < 1e-6 && lastPressureDrop == pressureDrop
-        && sameAqueousTracerFeed()) {
+        && Math.abs((lastPressure - pres) / pres) < 1e-6 && lastPressureDrop == pressureDrop && sameAqueousTracerFeed()
+        && sameSplitFeed()) {
       setCalculationIdentifier(id);
       return;
     }
@@ -1650,6 +1656,7 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
     lastFlowRate = flow;
     lastPressure = pres;
     lastPressureDrop = pressureDrop;
+    rememberSplitFeed();
     lastAqueousTracerState = inletStreamMixer.getOutletStream().getFluid().getAqueousTracerState();
     if (getCalculateSteadyState()) {
       thermoSystem = thermoSystem2;
@@ -4089,6 +4096,35 @@ public class Separator extends ProcessEquipmentBaseClass implements SeparatorInt
    */
   protected void invalidateRunCache() {
     lastEnthalpy = Double.NaN;
+    lastSplitComposition = null;
+    lastSplitComponents = null;
+  }
+
+  /**
+   * Checks the composition of the actual mixed inlet before reusing a phase split.
+   *
+   * @return true when the component sequence and bulk composition are unchanged
+   */
+  protected final boolean sameSplitFeed() {
+    SystemInterface feed = inletStreamMixer.getOutletStream().getFluid();
+    int size = feed.getNumberOfComponents();
+    if (lastSplitComposition == null || lastSplitComponents == null || size != lastSplitComposition.length) {
+      return false;
+    }
+    for (int i = 0; i < size; i++) {
+      if (lastSplitComposition[i] != feed.getComponent(i).getz()
+          || !lastSplitComponents[i].equals(feed.getComponent(i).getComponentName())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Save the mixed inlet independently of the mutable upstream streams. */
+  protected final void rememberSplitFeed() {
+    SystemInterface feed = inletStreamMixer.getOutletStream().getFluid();
+    lastSplitComposition = feed.getMolarComposition().clone();
+    lastSplitComponents = feed.getComponentNames().clone();
   }
 
   /**
