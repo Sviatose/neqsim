@@ -85,6 +85,30 @@ class TegFeedPerturbationTest {
     assertEquals(fresh.column.getCondenser().getDuty(), warm.column.getCondenser().getDuty(), 100.0, "condenser W");
   }
 
+  /** Compare a numerical tray guess with an independent cold solve using identical specified feeds. */
+  @Test
+  void freeTrayGuessKeepsRegeneratorSpecifications() {
+    Still reference = new Still(0.19995, 13.0);
+    reference.column.setTemperatureTolerance(1e-6);
+    reference.solveAndCheck();
+    Still seeded = new Still(0.19995, 13.0);
+    seeded.column.setTemperatureTolerance(1e-6);
+    String key = DistillationColumn.trayTemperatureVariable(1);
+    double kelvin = reference.column.getTray(1).getTemperature() + 1;
+    try (var start = seeded.column.applyInitialGuess(java.util.Map.of(key, kelvin))) {
+      assertTrue(start != neqsim.process.equipment.InitializableEquipment.Start.SKIPPED);
+      seeded.solveAndCheck();
+    }
+    assertTrue(seeded.column.getInitializationVariables().isEmpty());
+    assertEquals(482.15, seeded.column.getReboiler().getOutTemperature());
+    assertEquals(364.15, seeded.column.getCondenser().getOutTemperature());
+    assertEquals(13, seeded.gas.getFlowRate("kg/hr"), 1e-8);
+    assertEquals(400, seeded.glycol.getFlowRate("kg/hr"), 1e-8);
+    assertEquals(reference.column.getTray(1).getTemperature(), seeded.column.getTray(1).getTemperature(), 1e-4);
+    assertEquals(reference.column.getReboiler().getDuty(), seeded.column.getReboiler().getDuty(), 0.1);
+    assertEquals(reference.column.getCondenser().getDuty(), seeded.column.getCondenser().getDuty(), 0.1);
+  }
+
   @Test
   void richerWaterFeedMatchesFreshSolution() {
     checkChangedFeed(0.21995, 13.0);

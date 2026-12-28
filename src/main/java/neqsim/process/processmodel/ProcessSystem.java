@@ -22,6 +22,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -55,6 +57,7 @@ import neqsim.process.dynamics.TransientStepTransaction;
 import neqsim.process.dynamics.TransientTransactionCoverage;
 import neqsim.process.equipment.EquipmentEnum;
 import neqsim.process.equipment.EquipmentFactory;
+import neqsim.process.equipment.InitializableEquipment;
 import neqsim.process.equipment.ProcessEquipmentBaseClass;
 import neqsim.process.equipment.ProcessEquipmentInterface;
 import neqsim.process.equipment.TwoPortEquipment;
@@ -3522,9 +3525,104 @@ public class ProcessSystem extends SimulationBaseClass {
     return processThread;
   }
 
+  /** One-run proposals keyed by object identity. Never copy learned guesses into a saved plant. */
+  private transient Map<ProcessEquipmentInterface, Map<String, Double>> pendingInitialGuesses;
+
+  /**
+   * Discover eligible numerical guesses for the current top-level steady-state units. Units with duplicate names,
+   * unsupported modes or no free variables are omitted. Reading this snapshot does not run the process.
+   *
+   * @return immutable variable names grouped by unique equipment name
+   */
+  public synchronized Map<String, Set<String>> getInitializationVariables() {
+    Map<String, Set<String>> result = new HashMap<>();
+    for (ProcessEquipmentInterface unit : uniqueInitializationTargets().values()) {
+      Set<String> variables = ((InitializableEquipment) unit).getInitializationVariables();
+      if (!variables.isEmpty()) {
+        result.put(unit.getName(), Set.copyOf(variables));
+      }
+    }
+    return Map.copyOf(result);
+  }
+
+  /**
+   * Schedule optional numerical starting values for the next {@link #run(UUID)}. Passing an empty map clears the
+   * request. Supply the variables returned by {@link #getInitializationVariables()} in kelvin. Each unit validates its
+   * complete proposal both now and when the run begins. A removed or replaced unit cannot inherit a pending proposal.
+   * The ordinary solver still determines all results.
+   *
+   * @param guesses proposed starting values by unit name and variable name
+   */
+  public synchronized void initialize(Map<String, Map<String, Double>> guesses) {
+    Objects.requireNonNull(guesses, "guesses");
+    pendingInitialGuesses = null;
+    if (guesses.isEmpty()) {
+      return;
+    }
+    Map<ProcessEquipmentInterface, Map<String, Double>> pending = new IdentityHashMap<>();
+    for (ProcessEquipmentInterface unit : uniqueInitializationTargets().values()) {
+      Map<String, Double> values = guesses.get(unit.getName());
+      if (values != null && ((InitializableEquipment) unit).acceptsInitialGuess(values)) {
+        pending.put(unit, Map.copyOf(values));
+      }
+    }
+    if (!pending.isEmpty()) {
+      pendingInitialGuesses = pending;
+    }
+  }
+
+  /**
+   * Resolve targets only where the name unambiguously identifies one unit, including unsupported units.
+   *
+   * @return supported units by unique name
+   */
+  private Map<String, ProcessEquipmentInterface> uniqueInitializationTargets() {
+    Map<String, ProcessEquipmentInterface> targets = new HashMap<>();
+    Set<String> seen = new HashSet<>();
+    for (ProcessEquipmentInterface unit : getUnitOperations()) {
+      if (unit == null || unit.getName() == null) {
+        continue;
+      }
+      if (!seen.add(unit.getName())) {
+        targets.remove(unit.getName());
+      } else if (unit instanceof InitializableEquipment) {
+        targets.put(unit.getName(), unit);
+      }
+    }
+    return targets;
+  }
+
   /** {@inheritDoc} */
   @Override
   public synchronized void run(UUID id) {
+    if (pendingInitialGuesses == null) {
+      runConfiguredProcess(id);
+      return;
+    }
+    Map<ProcessEquipmentInterface, Map<String, Double>> pending = pendingInitialGuesses;
+    pendingInitialGuesses = null;
+    List<InitializableEquipment.Start> starts = new ArrayList<>();
+    try {
+      for (ProcessEquipmentInterface unit : uniqueInitializationTargets().values()) {
+        Map<String, Double> proposal = pending.get(unit);
+        if (proposal != null) {
+          starts.add(((InitializableEquipment) unit).applyInitialGuess(proposal));
+        }
+      }
+      runConfiguredProcess(id);
+    } finally {
+      for (InitializableEquipment.Start start : starts) {
+        start.close();
+      }
+    }
+  }
+
+  /**
+   * Execute the configured solver with the current numerical state.
+   *
+   * @param id run identifier
+   */
+  private void runConfiguredProcess(UUID id) {
     applyAutoRecycles();
     enterRunScope();
     final RunBudget runBudget = budget();

@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoubleUnaryOperator;
 import javax.swing.JDialog;
@@ -25,6 +26,8 @@ import neqsim.physicalproperties.PhysicalPropertyType;
 import neqsim.process.design.AutoSizeable;
 import neqsim.process.electricaldesign.compressor.CompressorElectricalDesign;
 import neqsim.process.equipment.ProcessEquipmentInterface;
+import neqsim.process.equipment.FlashTemperatureStart;
+import neqsim.process.equipment.InitializableEquipment;
 import neqsim.process.equipment.TwoPortEquipment;
 import neqsim.process.equipment.capacity.CapacityConstrainedEquipment;
 import neqsim.process.equipment.capacity.CapacityConstraint;
@@ -54,8 +57,8 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @author esol
  * @version $Id: $Id
  */
-public class Compressor extends TwoPortEquipment
-    implements CompressorInterface, StateVectorProvider, CapacityConstrainedEquipment, AutoSizeable {
+public class Compressor extends TwoPortEquipment implements CompressorInterface, StateVectorProvider,
+    CapacityConstrainedEquipment, AutoSizeable, InitializableEquipment {
   /** Serialization version UID. */
   private static final long serialVersionUID = 1000;
   /** Logger object for class. */
@@ -152,6 +155,40 @@ public class Compressor extends TwoPortEquipment
 
   /** Working thermodynamic system for compressor calculations. */
   public SystemInterface thermoSystem;
+  private transient FlashTemperatureStart initialDischargeTemperature;
+
+  /**
+   * Only the ordinary isentropic gas path has a single compatible outlet PH flash.
+   *
+   * @return whether a numerical start is appropriate for this calculation mode
+   */
+  private boolean supportsDischargeGuess() {
+    return getClass() == Compressor.class && !useOutTemperature && !usePolytropicCalc && !useGERG2008 && !useLeachman
+        && !useVega && !powerSet && !calcPressureOut && !solveSpeed && !isSetEnergyStream()
+        && !compressorChart.isUseCompressorChart() && (antiSurge == null || !antiSurge.isActive());
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getInitializationVariables() {
+    return initialDischargeTemperature == null && supportsDischargeGuess() ? Set.of(OUTLET_TEMPERATURE) : Set.of();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Start applyInitialGuess(Map<String, Double> guesses) {
+    if (!acceptsInitialGuess(guesses)) {
+      return Start.SKIPPED;
+    }
+    FlashTemperatureStart start = new FlashTemperatureStart(guesses.get(OUTLET_TEMPERATURE), false);
+    initialDischargeTemperature = start;
+    return () -> {
+      if (initialDischargeTemperature == start) {
+        initialDischargeTemperature = null;
+      }
+    };
+  }
+
   /** Specified or calculated outlet temperature in kelvin. */
   private volatile double outTemperature = 298.15;
   /** Whether outlet temperature is the active calculation specification. */
@@ -2512,7 +2549,14 @@ public class Compressor extends TwoPortEquipment
         }
         dH = hout - hinn;
         thermoOps = new ThermodynamicOperations(getThermoSystem());
-        runPHflashWithNaNRetry(thermoOps, hout);
+        SystemInterface trial = initialDischargeTemperature != null && reportGasPath && supportsDischargeGuess()
+            ? initialDischargeTemperature.trySolve(thermoSystem, hout, false)
+            : null;
+        if (trial == null) {
+          runPHflashWithNaNRetry(thermoOps, hout);
+        } else {
+          thermoSystem = trial;
+        }
         if (useGERG2008 && inStream.getThermoSystem().getNumberOfPhases() == 1) {
           thermoOps.PHflashGERG2008(hout);
         }

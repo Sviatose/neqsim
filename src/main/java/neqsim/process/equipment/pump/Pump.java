@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 import java.text.FieldPosition;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -17,6 +18,7 @@ import com.google.gson.GsonBuilder;
 import neqsim.physicalproperties.PhysicalPropertyType;
 import neqsim.process.electricaldesign.pump.PumpElectricalDesign;
 import neqsim.process.equipment.ProcessEquipmentInterface;
+import neqsim.process.equipment.InitializableEquipment;
 import neqsim.process.equipment.TwoPortEquipment;
 import neqsim.process.equipment.stream.EnergyBus;
 import neqsim.process.equipment.stream.EnergyPortDirection;
@@ -32,6 +34,7 @@ import neqsim.thermo.ThermodynamicConstantsInterface;
 import neqsim.thermo.phase.PhaseInterface;
 import neqsim.thermo.phase.PhaseType;
 import neqsim.thermo.system.SystemInterface;
+import neqsim.process.equipment.FlashTemperatureStart;
 import neqsim.thermodynamicoperations.ThermodynamicOperations;
 import neqsim.util.ExcludeFromJacocoGeneratedReport;
 
@@ -91,8 +94,9 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @see PumpChart
  * @see PumpChartInterface
  */
-public class Pump extends TwoPortEquipment implements PumpInterface,
-    neqsim.process.equipment.capacity.CapacityConstrainedEquipment, neqsim.process.design.AutoSizeable {
+public class Pump extends TwoPortEquipment
+    implements PumpInterface, neqsim.process.equipment.capacity.CapacityConstrainedEquipment,
+    neqsim.process.design.AutoSizeable, InitializableEquipment {
   /** Serialization version UID. */
   private static final long serialVersionUID = 1000;
   /** Logger object for class. */
@@ -153,6 +157,59 @@ public class Pump extends TwoPortEquipment implements PumpInterface,
   private double lastOutletPressure = Double.NaN;
   /** Outlet temperature setpoint recorded after the previous run. */
   private double lastOutTemperature = Double.NaN;
+  private transient FlashTemperatureStart idealStart;
+  private transient FlashTemperatureStart actualStart;
+  private transient double idealTemperature = Double.NaN;
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getInitializationVariables() {
+    if (getClass() != Pump.class || idealStart != null || actualStart != null || useOutTemperature
+        || isSetEnergyStream() || !calculateAsCompressor || pumpChart.isUsePumpChart() || powerSet) {
+      return Set.of();
+    }
+    return Set.of(ISENTROPIC_TEMPERATURE, OUTLET_TEMPERATURE);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Start applyInitialGuess(Map<String, Double> guesses) {
+    if (!acceptsInitialGuess(guesses)) {
+      return Start.SKIPPED;
+    }
+    FlashTemperatureStart ideal = new FlashTemperatureStart(guesses.get(ISENTROPIC_TEMPERATURE), false);
+    FlashTemperatureStart actual = new FlashTemperatureStart(guesses.get(OUTLET_TEMPERATURE), false);
+    initializePressureFlashes(ideal, actual);
+    return () -> {
+      if (idealStart == ideal) {
+        idealStart = null;
+      }
+      if (actualStart == actual) {
+        actualStart = null;
+      }
+    };
+  }
+
+  /**
+   * Initialize the pressure-specified isentropic pump flashes without changing efficiency or duty.
+   *
+   * @param ideal optional PS temperature guess
+   * @param actual optional PH temperature guess
+   */
+  public void initializePressureFlashes(FlashTemperatureStart ideal, FlashTemperatureStart actual) {
+    idealStart = ideal;
+    actualStart = actual;
+  }
+
+  /**
+   * Observe the ideal outlet for the last pressure-specified isentropic calculation.
+   *
+   * @return reference temperature in K or NaN when unavailable
+   */
+  public double getIsentropicReferenceTemperature() {
+    return idealTemperature;
+  }
+
   /** Speed recorded after the previous run. */
   private double lastSpeed = Double.NaN;
   /** Minimum flow setting recorded after the previous run. */
@@ -586,6 +643,7 @@ public class Pump extends TwoPortEquipment implements PumpInterface,
   /** {@inheritDoc} */
   @Override
   public void run(UUID id) {
+    idealTemperature = Double.NaN;
     // Low-flow bypass. The threshold is interpreted in kg/hr, consistent with
     // ProcessEquipmentBaseClass.checkAndHandleLowFlow and with
     // ProcessSystem.setSectionLowFlowThreshold, so that a plant-wide low-flow
@@ -634,7 +692,16 @@ public class Pump extends TwoPortEquipment implements PumpInterface,
         SystemInterface inletSystem = inStream.getThermoSystem();
         thermoSystem = inletSystem.clone();
         thermoSystem.setPressure(pressure, pressureUnit);
-        double idealWork = calculateIsentropicWork(thermoSystem, hinn, entropy, calculateVolumeCorrection(inletSystem));
+        double correction = calculateVolumeCorrection(inletSystem);
+        double idealWork;
+        if (idealStart == null) {
+          idealWork = calculateIsentropicWork(thermoSystem, hinn, entropy, correction);
+        } else {
+          double rise = thermoSystem.getPressure("Pa") - inletSystem.getPressure("Pa");
+          thermoSystem = idealStart.solve(thermoSystem, entropy, true);
+          idealWork = thermoSystem.getEnthalpy() - hinn - correction * rise;
+        }
+        idealTemperature = thermoSystem.getTemperature();
         if (!powerSet) {
           // Keep the specified efficiency: recomputing it from zero ideal and shaft work gives NaN.
           requireEfficiencyFraction();
@@ -642,7 +709,11 @@ public class Pump extends TwoPortEquipment implements PumpInterface,
         } else {
           isentropicEfficiency = idealWork / dH;
         }
-        new ThermodynamicOperations(thermoSystem).PHflash(hinn + dH, 0);
+        if (actualStart == null) {
+          new ThermodynamicOperations(thermoSystem).PHflash(hinn + dH, 0);
+        } else {
+          thermoSystem = actualStart.solve(thermoSystem, hinn + dH, false);
+        }
       } else if (pumpChart.isUsePumpChart()) {
         thermoSystem = inStream.getThermoSystem().clone();
         inStream.getThermoSystem().initPhysicalProperties(PhysicalPropertyType.MASS_DENSITY);
