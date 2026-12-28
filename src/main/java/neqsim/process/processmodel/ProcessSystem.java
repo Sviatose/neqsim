@@ -2519,6 +2519,34 @@ public class ProcessSystem extends SimulationBaseClass {
   }
 
   /**
+   * Checks a hybrid feed-forward unit after its predecessors have finished. Only the standard heater and cooler use the
+   * same reuse rule as in dataflow execution. Other equipment and subclasses may have side effects or additional
+   * specifications that are not part of that rule.
+   *
+   * @param unit equipment in a level before the recycle section
+   * @return whether this unit must run
+   */
+  private boolean shouldRunFeedForwardUnit(ProcessEquipmentInterface unit) {
+    if (unit instanceof Setter) {
+      return false;
+    }
+    if (unit.getClass() == Heater.class || unit.getClass() == Cooler.class) {
+      Heater heater = (Heater) unit;
+      if (needsRecalculation(unit) || !unit.isActive() || heater.getOutletStream() == null) {
+        return true;
+      }
+      // A matching composition vector alone does not tell us which fluid passed through this heater.
+      var inlet = heater.getInletStream().getFluid();
+      var outlet = heater.getOutletStream().getFluid();
+      return outlet == null || inlet.getClass() != outlet.getClass()
+          || inlet.doMultiPhaseCheck() != outlet.doMultiPhaseCheck()
+          || !java.util.Arrays.equals(inlet.getComponentNames(), outlet.getComponentNames())
+          || inlet.getFlowRate("kg/hr") != outlet.getFlowRate("kg/hr");
+    }
+    return true;
+  }
+
+  /**
    * Executes grouped process nodes in one feed-forward level.
    *
    * @param levelGroups independent groups in a level
@@ -2529,7 +2557,7 @@ public class ProcessSystem extends SimulationBaseClass {
     if (levelGroups.size() == 1) {
       for (ProcessNode node : levelGroups.get(0)) {
         ProcessEquipmentInterface unit = node.getEquipment();
-        if (!(unit instanceof Setter)) {
+        if (shouldRunFeedForwardUnit(unit)) {
           try {
             runUnitProfiled(unit, id);
           } catch (Exception ex) {
@@ -2547,7 +2575,7 @@ public class ProcessSystem extends SimulationBaseClass {
       futures.add(neqsim.util.NeqSimThreadPool.submit(() -> {
         for (ProcessNode node : groupToRun) {
           ProcessEquipmentInterface unit = node.getEquipment();
-          if (!(unit instanceof Setter)) {
+          if (shouldRunFeedForwardUnit(unit)) {
             try {
               runUnitProfiled(unit, calcId);
             } catch (Exception ex) {
