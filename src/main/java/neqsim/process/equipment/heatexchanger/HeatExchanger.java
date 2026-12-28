@@ -37,6 +37,7 @@ import neqsim.thermo.phase.PhaseType;
 import neqsim.thermo.system.SystemInterface;
 import neqsim.thermo.system.SystemSeawater;
 import neqsim.thermodynamicoperations.ThermodynamicOperations;
+import neqsim.thermodynamicoperations.flashops.PHflash;
 import neqsim.util.ExcludeFromJacocoGeneratedReport;
 
 /**
@@ -887,7 +888,28 @@ public class HeatExchanger extends Heater
         // The ordinary flash below still reports a failure if this state cannot be solved.
       }
     }
-    new ThermodynamicOperations(outlet).PHflash(target, 0);
+    // A capacity calculation can leave a multiphase outlet on an invalid phase split.
+    try {
+      new ThermodynamicOperations(outlet).PHflash(target, 0);
+    } catch (PHflash.ConvergenceException first) {
+      SystemInterface inlet = inStream[side].getThermoSystem();
+      if (!inlet.doMultiPhaseCheck() || !Double.isFinite(target) || Thread.currentThread().isInterrupted()) {
+        throw first;
+      }
+      SystemInterface retry = inlet.clone();
+      retry.setPressure(outlet.getPressure());
+      try {
+        new ThermodynamicOperations(retry).PHflash(target, 0);
+      } catch (RuntimeException second) {
+        first.addSuppressed(second);
+        throw first;
+      }
+      if (!Double.isFinite(retry.getTemperature())
+          || !(Math.abs(retry.getEnthalpy() - target) <= Math.max(1.0e-5, 1.0e-8 * Math.abs(target)))) {
+        throw first;
+      }
+      outStream[side].setThermoSystem(retry);
+    }
   }
 
   /** {@inheritDoc} */
