@@ -82,6 +82,7 @@ import neqsim.process.equipment.util.Adjuster;
 import neqsim.process.equipment.util.Calculator;
 import neqsim.process.equipment.util.MultiVariableAdjuster;
 import neqsim.process.equipment.util.Recycle;
+import neqsim.process.equipment.util.AndersonRecycleAcceleration;
 import neqsim.process.equipment.util.RecycleController;
 import neqsim.process.equipment.util.Setter;
 import neqsim.process.equipment.util.TearStreamDiagnostics;
@@ -160,6 +161,9 @@ public class ProcessSystem extends SimulationBaseClass {
   private List<ProcessConnection> connections = new ArrayList<ProcessConnection>(0);
   private ProcessAlarmManager alarmManager = new ProcessAlarmManager();
   RecycleController recycleController = new RecycleController();
+  private boolean useAndersonRecycleAcceleration;
+  private transient int lastAndersonUpdates;
+  private transient int lastAndersonGroups;
   private double timeStep = 1.0;
   private boolean runStep = false;
   private boolean solveFullyInModelStep = false;
@@ -2698,6 +2702,7 @@ public class ProcessSystem extends SimulationBaseClass {
         }
       }
       recycleController.init();
+      AndersonRecycleAcceleration anderson = startAndersonAcceleration();
 
       // Iterate until convergence
       boolean isConverged = true;
@@ -2747,6 +2752,9 @@ public class ProcessSystem extends SimulationBaseClass {
         }
 
         recycleController.recordProductFlows();
+        if (anderson != null) {
+          lastAndersonUpdates += anderson.afterPass(recycleController.getCurrentPriorityLevel());
+        }
         if (!recycleController.solvedAll() || recycleController.hasHigherPriorityLevel()) {
           isConverged = false;
         }
@@ -3953,6 +3961,7 @@ public class ProcessSystem extends SimulationBaseClass {
       }
     }
     recycleController.init();
+    AndersonRecycleAcceleration anderson = startAndersonAcceleration();
 
     boolean isConverged = true;
     int iter = 0;
@@ -3997,6 +4006,9 @@ public class ProcessSystem extends SimulationBaseClass {
         }
       }
       recycleController.recordProductFlows();
+      if (anderson != null) {
+        lastAndersonUpdates += anderson.afterPass(recycleController.getCurrentPriorityLevel());
+      }
       if (!recycleController.solvedAll() || recycleController.hasHigherPriorityLevel()) {
         isConverged = false;
       }
@@ -5369,6 +5381,7 @@ public class ProcessSystem extends SimulationBaseClass {
       }
     }
     recycleController.init();
+    AndersonRecycleAcceleration anderson = startAndersonAcceleration();
 
     // Main iteration loop
     boolean isConverged = true;
@@ -5424,6 +5437,9 @@ public class ProcessSystem extends SimulationBaseClass {
 
       // Check convergence
       recycleController.recordProductFlows();
+      if (anderson != null) {
+        lastAndersonUpdates += anderson.afterPass(recycleController.getCurrentPriorityLevel());
+      }
       if (!recycleController.solvedAll() || recycleController.hasHigherPriorityLevel()) {
         isConverged = false;
       }
@@ -9537,6 +9553,60 @@ public class ProcessSystem extends SimulationBaseClass {
    */
   public long getStructureVersion() {
     return structureVersion;
+  }
+
+  /**
+   * Enable solve-local Anderson updates of coupled recycle streams. Disabled by default. Groups are rebuilt from the
+   * current process graph for each solve. Coordinated Broyden acceleration and product-specific stopping criteria take
+   * precedence.
+   *
+   * @param enabled true to accelerate eligible recycle groups
+   */
+  public void setUseAndersonRecycleAcceleration(boolean enabled) {
+    useAndersonRecycleAcceleration = enabled;
+  }
+
+  /**
+   * Return the requested acceleration mode.
+   *
+   * @return true when Anderson updates are requested
+   */
+  public boolean isUseAndersonRecycleAcceleration() {
+    return useAndersonRecycleAcceleration;
+  }
+
+  /**
+   * Get the number of accepted group updates in the most recent recycle solve.
+   *
+   * @return successful group updates
+   */
+  public int getLastAndersonUpdates() {
+    return lastAndersonUpdates;
+  }
+
+  /**
+   * Get the number of SCC and priority groups in the most recent recycle solve.
+   *
+   * @return independent groups
+   */
+  public int getLastAndersonGroups() {
+    return lastAndersonGroups;
+  }
+
+  /**
+   * Prepare one independent history per coupled block for this run.
+   *
+   * @return fresh accelerator or null for ordinary execution
+   */
+  private AndersonRecycleAcceleration startAndersonAcceleration() {
+    lastAndersonUpdates = 0;
+    lastAndersonGroups = 0;
+    if (!useAndersonRecycleAcceleration || recycleController.getRecycleCount() == 0) {
+      return null;
+    }
+    AndersonRecycleAcceleration acceleration = new AndersonRecycleAcceleration(getRecycleBlocks(), recycleController);
+    lastAndersonGroups = acceleration.getGroupCount();
+    return acceleration;
   }
 
   /**
