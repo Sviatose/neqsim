@@ -68,6 +68,21 @@ rejected input, `warning` for accepted input with warnings, and `passed` for cle
 `runProcess` includes per-unit mass-balance evidence in `report.massBalanceEvidence`. A failed
 configured unit threshold fails the quality gate even when the process run completes.
 
+For a compressor driver, put the catalogue model, the list of preceding compressors
+and the optional dynamic shaft settings on the `GasTurbineUnit` itself. For example,
+after defining a fuel stream and compressor K1, use
+
+```json
+{"type":"GasTurbineUnit","name":"GT1","inlet":"fuel","catalogModel":"TAURUS_60","compressors":["K1"]}
+```
+
+A loaded turbine requires a fuel inlet with a positive ISO 6976 lower heating value.
+The outlet represents consumed fuel. Reconcile the supplied flow with the reported
+`fuelMassFlowKgPerS` when checking the mass balance. Read `report.GT1.demandedPowerW`
+against `availablePowerW`. The delivered `shaftPowerW` may be capped even when
+`overloaded` is true. The optional `shaft` object takes `ratedRpm`, `minRpm`,
+`maxRpm`, `inertiaKgM2`, `droop` and `strokeRatePerS`.
+
 ## Stable Platform
 
 Automation and process-inspection tools. Advisory automation tools are also part
@@ -143,6 +158,16 @@ be reviewed by a qualified engineer before operational use.
 
 ## Multi-area dynamic execution
 
+The steady-state library saves the `runProcess` response as `result.json`.
+With `includeStreamSummary` or `includeOperatingReport`, solved entries in
+`data.operatingReport.streams` include `specificEnthalpy_kJ_kg`,
+`specificEntropy_kJ_kg_K` and `density_kg_m3` where available. These are bulk
+stream properties from the model identified by `fluidModel`. Enthalpy and
+entropy use the model's own reference states. `includesFormationEnthalpy`
+records the stream's NeqSim formation enthalpy setting. Compare caloric
+properties only on a consistent model, composition and reference basis.
+Empty streams and unavailable properties omit the corresponding fields.
+
 `runDynamic` accepts the same compact top-level `areas` object as `runProcess`, both inline and through a
 principal-scoped registered `modelId`. Every physical interval is delegated to
 `ProcessModel.runTransientTransactional` with one shared calculation identifier. A successful response reports the
@@ -153,6 +178,12 @@ The first multi-area contract intentionally accepts only `processJson`, `duratio
 until their equipment references can be area-qualified. Native controllers already declared in an area still execute.
 Automatic transmitter/controller instrumentation and tool-level event histories remain available for single-area
 requests. These limitations are returned as explicit warnings; they are never silently ignored.
+
+A `runDynamic` block with a wrong JSON shape returns `INPUT_ERROR` before the solve, with the field name in `message`
+and the right shape in `remediation`. `boundarySchedule` is one object with parallel lists or a list of points. A field
+that is not read adds a warning and sets the quality gate to `warning`. `antiSurgeSystems` is bound in the steady state
+only: `data.antiSurgeSystems.appliedInTransient` is false, and there is a warning for each compressor without an
+automatic `surgeMargin` loop in `controlPhilosophy`.
 
 ## Experimental Tools
 
@@ -179,6 +210,13 @@ domain-specific runners with limited qualification evidence.
 | `manageValidationProfile` | PLATFORM | v1.2 | Jurisdiction-specific validation profiles (NCS, UKCS, GoM, Brazil) |
 | `runPlugin` | PLATFORM | v1.1 | Run or list registered MCP runner plugins |
 | `bridgeTaskWorkflow` | ADVISORY | v1.2 | Convert MCP tool output to task_solve results.json format |
+
+`solveTask` picks the first matching family in this order — compression, separation,
+dehydration (including the whole word TEG), pipeline, PVT, flow assurance,
+reservoir, economics and dynamic. A failed required step or required quality gate
+stops the task with an error. Optional failures and step warnings identify the
+affected step in `warnings` and raise the task gate to `warning` if required steps
+succeeded. Inspect `stepResults` for the original diagnostics.
 
 Execution tools (`solveTask`, `composeWorkflow`, `manageSession`) perform
 multi-step or stateful operations. They are **not part of any governed tier**
@@ -304,6 +342,11 @@ payload from `data` and use `tool` to identify the MCP operation that produced t
 | `qualityGate.verdict` | string | Present on standardized runner responses |
 | `warnings` | array | Always present on standardized runner responses |
 
+For `runMaterialsReview`, `runOpenDrainReview` and `runNorsokS001Clause10Review`, a completed review
+returns `status: success` even when `overallVerdict` is `FAIL`. In that case `qualityGate.verdict` is
+`warning`. Inspect the failed items before using the result. The convergence flag describes execution
+of the review and does not certify compliance or the convergence of an embedded simulation.
+
 Schema resource paths use snake_case tool names such as `run_flash`, but response `tool` values use
 the MCP method names such as `runFlash`. Schema lookups accept only `input` and `output` as schema
 types; any other type is treated as schema-not-found.
@@ -315,6 +358,23 @@ top-level and canonical `data` views are reduced together. For `getCapabilities`
 `implementationInventory` and `phase0EvidenceInventory` are retained because neither has an
 equivalent selective-retrieval route; larger catalog sections may be queried through `getSchema`,
 `getExample`, `getBenchmarkTrust`, and the MCP catalog resources.
+
+### Viscosity and thermal conductivity
+
+The `runFlash` and `getPropertyTable` tools accept optional, case-sensitive
+`viscosityModel` and `conductivityModel` strings. The input schemas list valid values.
+Omitting either field keeps the corresponding phase default. The flash metadata and
+each sweep row include `transportModels`, with the selected name or default method
+class for each active phase. An explicit property-table selection includes that
+property in the table. Applicability warnings appear in the response `warnings`
+and the quality gate reports `warning`.
+
+Use `Muzny` or `Muzny_mod` for pure hydrogen when selecting a viscosity method
+explicitly. Friction-theory viscosity emits an applicability warning on
+hydrogen- or helium-rich phases. Pure-CO₂ `CO2Model` transport uses reference
+density where supported. The conductivity fit has a high-temperature limitation
+and does not model critical enhancement. The equation of state still determines
+the thermodynamic phase state and the density reported to the caller.
 
 ### Warning taxonomy
 
@@ -330,6 +390,7 @@ codes where a machine-readable code is available:
 | `NEAR_CRITICAL` | CAUTION | Operating within 10% of critical point |
 | `COLUMN_PRODUCTS_ESTIMATED` | ERROR | A distillation column did not converge and its products are an estimate. The quality gate is `failed` |
 | `UNIT_NOT_SOLVED` | WARNING | Another unit in the process did not converge. The quality gate is `warning` |
+| `EMPTY_FEED` | WARNING | A feed stream has no flow although other units carry flow. Given with an unsolved unit or an open mass balance, as the likely cause. Does not change the quality gate |
 | `CONVERGENCE_WARNING` | WARNING | Converged but residual above typical threshold |
 | `COMPOSITION_NORMALIZED` | INFO | Input composition did not sum to 1.0; was normalized |
 | `HYDRATE_APPROXIMATE` | INFO | Hydrate model is correlative, not rigorous |
@@ -970,3 +1031,28 @@ single-phase columns. Multiphase rows contain JSON null. Use
 Legacy `density` reports phase zero, which may change identity. Liquid relative
 volume is a percentage and total relative volume is a ratio. Nonfinite array
 entries become null without shifting row positions. Do not treat null as zero.
+
+
+## Wax appearance temperature window
+
+For `runFlowAssurance` with `analysis: "waxAppearance"`, the optional
+`temperatureRange` object accepts `startC`, `endC` and `stepC` (default 5 °C).
+A numeric onset requires a bracket within the sampled range. If the warm boundary
+already contains wax or no wax is found across the sampled grid, the result has
+status `partial` and a warning. `waxOnsetStatus` distinguishes those cases,
+a bracketed onset, a fluid without wax formers, and a failed flash search.
+`warmBoundary` and `coldBoundary` retain raw wax mass fractions. The onset is
+unavailable outside a valid bracket. Calibration and profile margins still
+require a numeric onset.
+
+
+## Parametric study status and unread outputs
+
+The cases decide the status of `runParametricStudy`. `status` is `error` only when no case converged
+(`NO_CASE_CONVERGED`) or when no requested output has a value in any converged case (`OUTPUT_NOT_READABLE`).
+Failed cases and single outputs without a value give `status: success` with the quality gate `warning`.
+
+`cases[].outputs` holds only requested addresses with a value. `cases[].outputErrors` maps the other addresses to the
+reason, and replaces the former `<address>_error` keys inside `outputs`. `unreadOutputs` lists each such address once
+with `reason`, `casesWithoutValue`, `closestAddresses` and `unitAddresses`. These fields are absent when every output
+was read. A swept value outside the physical limits of `runProcessLoop` fails its own case.

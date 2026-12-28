@@ -56,8 +56,9 @@ headPerStage = totalPolytropicHead / numberOfStages
 Impeller sizing tries this stage count and then additional equal-head stages up to
 `getMaxStagesPerCasing()` (default 10). It selects the first count satisfying all the
 preliminary impeller limits below while keeping the specified shaft speed and total
-head unchanged. If none is feasible, it retains the initial head-based candidate for
-diagnostics and reports infeasibility.
+head unchanged. For a fixed speed, an infeasible screen retains the initial
+head-based candidate for diagnostics. With an unspecified speed the search also
+varies the preliminary mechanical speed as described below.
 
 ### 2. Impeller Sizing
 
@@ -94,7 +95,7 @@ inlet flow, not standard flow. Every candidate satisfies both identities:
 $$U=\frac{\pi D N}{60}$$
 $$H_{\mathrm{stage}}=\frac{0.50 U^2}{1000}\quad[\mathrm{kJ/kg}]$$
 
-`N` is the specified shaft speed in rpm. The diameter must be 100–1500 mm, tip speed
+`N` is the fixed or selected shaft speed in rpm. The diameter must be 100–1500 mm, tip speed
 must be at most 350 m/s, head per stage at most 30 kJ/kg, and inlet flow coefficient
 0.01–0.15. These are the model's preliminary screening limits, not a vendor map or
 universal API 617 acceptance criteria. The work coefficient remains fixed at 0.50.
@@ -109,10 +110,31 @@ inlet flow or head produces unavailable impeller quantities (`NaN` in Java, `nul
 in JSON), not a default diameter. Changes to sizing inputs or manual stage/diameter
 overrides invalidate qualification; rerun the process and `calcDesign()`.
 
-For an efficiency-only calculation, the compressor can retain its initial speed
-of 3000 rpm. Verify the shaft speed against the driver and compressor data before
-using the skid weight. A failed screen logs the equipment name, speed and violated
-limits. The system keeps the calculated weight in its totals and exposes the
+#### Preliminary speed selection
+
+When an efficiency-only compressor has no assigned speed, active map, driver,
+controller or speed solve, the process retains its initial 3000 rpm. Mechanical
+sizing considers each stage count in ascending order. For each tip speed `U`,
+it intersects the diameter bounds with the interval from
+`sqrt(Q / (0.15 U))` to `sqrt(Q / (0.01 U))`, using inlet flow in m³/s.
+It converts the resulting diameter interval to rpm and intersects it with
+`getMinimumSpeed()` and `getMaximumSpeed()`. The geometric mean of the first
+feasible speed interval gives equal multiplicative margins to its endpoints.
+The shaft, mechanical losses and rotor screening use this candidate without
+changing the process speed. Calling `setSpeed(3000.0)` or the builder's
+`speed(3000.0)` explicitly keeps the speed fixed.
+
+Read `isImpellerSpeedSelected()` and `getImpellerSizingSpeedRPM()` for the
+selection and speed. `getTwoPoleGearRatio(50.0)` and `getTwoPoleGearRatio(60.0)`
+report compressor rpm divided by synchronous motor rpm (3000 or 3600).
+A ratio above one implies a speed increase. This preliminary comparison assumes
+two poles and zero slip. Motor, gearbox, map and rotor qualification remain separate.
+
+If no speed and stage count pass, automatic sizing leaves dimensions and weights
+unavailable and returns no ratio. Check `isGeometryAndWeightValid()` or the JSON
+field `geometryAndWeightValid` before using the results. For a failed fixed-speed
+screen, diagnostic numbers remain available for compatibility and the flag is
+false. The system keeps that diagnostic weight in its totals and exposes the
 warning through `SystemMechanicalDesign.getSizingWarnings()` and the summary reports.
 In JSON, check `sizingWarnings` on the mechanical design and
 `detailedEstimateResult.qualityFlags` on the cost estimate. A power-based purchase
@@ -289,7 +311,25 @@ For barrel casings, the calculator also sizes:
 - **Outer barrel**: cylindrical shell wall thickness via the same ASME VIII UG-27 formula
 - **Inner bundle**: 2 mm radial clearance from casing ID
 - **End cover**: flat head per ASME VIII UG-34 formula $t = d\sqrt{C \times P / (S \times E)}$ with $C = 0.33$
-- **End cover bolting**: M36 bolts on bolt circle, minimum 12 bolts (even count)
+- **End cover bolting**: legacy preliminary default M36 on a bolt circle, minimum 12 bolts (even count).
+
+For a project configuration, provide a `CompressorCasingDesignCalculator.BarrelEndCoverBoltInput`
+to `setBarrelEndCoverBoltInput(input)` before `calculate()`. It requires the nominal diameter
+(mm), bolt count, effective thread tensile stress area per bolt (mm²), tensile stress limit
+(MPa at the governing temperature), and a source label for the area and stress basis.
+A null input restores the legacy default. Invalid values are rejected rather than replaced.
+
+The `getBarrelEndCoverBoltScreen()` result (also in `barrelCasing.endCoverBoltScreen`)
+reports the selected input, pressure force, average pressure-only tensile stress, stated
+allowable, basis source and `pressureOnlyPass`. The calculation distributes
+the pressure force $F=P\pi D^2/4$ uniformly over the total tensile area: $\sigma=F/(N A_t)$.
+Use a differential design pressure in MPa with the diameter and area in mm and mm².
+The default 172 MPa is an illustrative legacy assumption, not a verified code-table value.
+This screen does not calculate gasket seating, preload, prying or bending, joint separation,
+thread engagement, fatigue, thermal effects, bolt-circle fit or vendor conformity.
+See [Barrett, Fastener Design Manual, NASA RP-1228 (1990)](https://ntrs.nasa.gov/citations/19900009424)
+for general bolted-joint loading considerations. A passing pressure-only screen does not
+approve the design.
 
 #### NACE MR0175 / ISO 15156 Sour Service
 
@@ -302,16 +342,22 @@ When sour service is flagged or H2S partial pressure exceeds 0.3 kPa, the calcul
 
 ### 6. Rotor Dynamics
 
-#### Critical Speeds
+#### Speed envelope and bare-shaft screening
 
 ```
 maxContinuousSpeed = operatingSpeed × 1.05
 tripSpeed = maxContinuousSpeed × 1.05
 ```
 
-The first lateral critical speed is estimated using simplified Rayleigh-Ritz formulation based on shaft geometry.
+The automatic mechanical design reports an ideal first bare-shaft bending frequency in Hz.
+It assumes a uniform solid steel shaft on simple supports and uses
+$f_1 = (\pi / L)^2 \sqrt{EI/(\rho A)} / (2\pi)$, with bearing span $L$ in m,
+Young's modulus $E$ in Pa, second area moment $I$ in m⁴ and linear mass
+$\rho A$ in kg/m. See [Egle (1969), NASA CR-1317, p. 6](https://ntrs.nasa.gov/citations/19690014678).
 
-**API 617 Requirement:** Separation margin from critical speed ≥ 15%
+The assembled rotor critical speed is unavailable from these inputs. The shaft screen excludes
+impeller masses and inertia, gyroscopic effects, bearings and seals. Use a qualified
+rotor-bearing analysis or vendor data for critical speeds and separation margins.
 
 #### Bearing Span
 
@@ -475,7 +521,8 @@ hard-coded conditions as example inputs, not a reusable design basis.
 | Driver power | `getDriverPower()` | kW |
 | Max continuous speed | `getMaxContinuousSpeed()` | rpm |
 | Trip speed | `getTripSpeed()` | rpm |
-| First critical speed | `getFirstCriticalSpeed()` | rpm |
+| First critical speed (unavailable from automatic sizing) | `getFirstCriticalSpeed()` | rpm |
+| Ideal bare-shaft first bending frequency | `getBareShaftFirstBendingFrequencyHz()` | Hz |
 | Casing weight | `getCasingWeight()` | kg |
 | Bundle weight | `getBundleWeight()` | kg |
 | Total skid weight | `getWeightTotal()` | kg |

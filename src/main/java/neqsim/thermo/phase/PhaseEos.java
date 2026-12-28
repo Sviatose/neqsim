@@ -70,8 +70,9 @@ public abstract class PhaseEos extends Phase implements PhaseEosInterface {
       throw new IllegalStateException("Unable to complete clone of PhaseEos", ex);
     }
 
-    // Detach standard HV parameters and retained calculation state together. Other
-    // rules retain their existing sharing contract; no general concurrency promise is made.
+    // Detach HV parameters and retained calculation state together, for both NRTL and UNIFAC (PSRK, UMR-PRU) activity
+    // models. Units of a process run in parallel on copies of one fluid, so a shared rule would mix up their results.
+    // Other rules retain their existing sharing contract; no general concurrency promise is made.
     if (mixSelect.canCopyHuronVidalRule(mixRule)) {
       clonedPhase.mixSelect = mixSelect.clone();
       clonedPhase.mixRule = clonedPhase.mixSelect.copyHuronVidalRule(mixRule, clonedPhase);
@@ -134,6 +135,9 @@ public abstract class PhaseEos extends Phase implements PhaseEosInterface {
 
     if (isConstantPhaseVolume()) {
       setMolarVolume(getTotalVolume() / getNumberOfMolesInPhase());
+      if (initType != 0) {
+        initSpecifiedVolume();
+      }
       pressure = calcPressure();
     }
 
@@ -307,6 +311,13 @@ public abstract class PhaseEos extends Phase implements PhaseEosInterface {
         + 2.0 * difference * relativeCovolume * gradient
         - (2.0 * difference - bend) * relativeCovolume * relativeCovolume * getA() / attractionScale;
     return curvature < 0.0;
+  }
+
+  /**
+   * Updates model-specific state at a specified volume, before the pressure is calculated from temperature and volume.
+   */
+  void initSpecifiedVolume() {
+    // The pressure of cubic equations depends on the volume and the mixture parameters only.
   }
 
   /**
@@ -1409,6 +1420,22 @@ public abstract class PhaseEos extends Phase implements PhaseEosInterface {
   public double getGresTP() {
     return getAresTV() + pressure * numberOfMolesInPhase * getMolarVolume()
         - numberOfMolesInPhase * R * temperature * (1.0 + Math.log(Z));
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>
+   * Evaluated directly from the ideal-gas Gibbs energy and {@link #getGresTP()} rather than
+   * {@code getEnthalpy() - temperature * getEntropy()}. The enthalpy and entropy residuals share a
+   * {@code -R * T^2 * dFdT()} term that cancels algebraically, so subtracting them at init level 1 (where temperature
+   * derivatives are not updated) can suffer catastrophic cancellation if {@code dFdT()} is stale from a different molar
+   * scale.
+   * </p>
+   */
+  @Override
+  public double getGibbsEnergy() {
+    return getHID() * numberOfMolesInPhase - temperature * getIdealGasEntropy() + getGresTP();
   }
 
   /** {@inheritDoc} */

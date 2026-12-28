@@ -56,6 +56,14 @@ public class CompressorMechanicalDesignResponse extends MechanicalDesignResponse
 
   /** Whether the preliminary coupled impeller sizing checks pass. */
   private boolean impellerSizingFeasible;
+  /** True when mechanical screening selected the shaft speed. */
+  private boolean impellerSpeedSelected;
+  /** Whether the preliminary geometry and weight pass the current impeller screen. */
+  private boolean geometryAndWeightValid;
+  /** Compressor rpm divided by 3000 rpm, neglecting motor slip. */
+  private double twoPoleGearRatio50Hz = Double.NaN;
+  /** Compressor rpm divided by 3600 rpm, neglecting motor slip. */
+  private double twoPoleGearRatio60Hz = Double.NaN;
 
   /** Impeller sizing limit violations and stale-input diagnostics. */
   private List<String> impellerSizingIssues;
@@ -66,8 +74,11 @@ public class CompressorMechanicalDesignResponse extends MechanicalDesignResponse
   /** Trip speed [rpm]. */
   private double tripSpeed = Double.NaN;
 
-  /** First lateral critical speed [rpm]. */
+  /** First lateral critical speed [rpm]; unavailable for the automatic shaft screen. */
   private double firstCriticalSpeed = Double.NaN;
+
+  /** First ideal bare-shaft bending frequency [Hz], for preliminary screening. */
+  private double bareShaftFirstBendingFrequencyHz = Double.NaN;
 
   /** Required driver power [kW]. */
   private double driverPower = Double.NaN;
@@ -186,9 +197,14 @@ public class CompressorMechanicalDesignResponse extends MechanicalDesignResponse
     this.impellerSizingSpeedRPM = mecDesign.getImpellerSizingSpeedRPM();
     this.impellerSizingIssues = mecDesign.getImpellerSizingIssues();
     this.impellerSizingFeasible = impellerSizingIssues.isEmpty();
+    this.impellerSpeedSelected = mecDesign.isImpellerSpeedSelected();
+    this.geometryAndWeightValid = mecDesign.isGeometryAndWeightValid();
+    this.twoPoleGearRatio50Hz = mecDesign.getTwoPoleGearRatio(50.0);
+    this.twoPoleGearRatio60Hz = mecDesign.getTwoPoleGearRatio(60.0);
     this.maxContinuousSpeed = mecDesign.getMaxContinuousSpeed();
     this.tripSpeed = mecDesign.getTripSpeed();
     this.firstCriticalSpeed = mecDesign.getFirstCriticalSpeed();
+    this.bareShaftFirstBendingFrequencyHz = mecDesign.getBareShaftFirstBendingFrequencyHz();
     this.driverPower = mecDesign.getDriverPower();
     this.driverMargin = mecDesign.getDriverMargin();
     this.casingWeight = mecDesign.getCasingWeight();
@@ -320,6 +336,15 @@ public class CompressorMechanicalDesignResponse extends MechanicalDesignResponse
 
   public void setTripSpeed(double tripSpeed) {
     this.tripSpeed = tripSpeed;
+  }
+
+  /**
+   * Gets the ideal bare-shaft bending frequency.
+   *
+   * @return bare-shaft screening frequency in Hz
+   */
+  public double getBareShaftFirstBendingFrequencyHz() {
+    return bareShaftFirstBendingFrequencyHz;
   }
 
   public double getFirstCriticalSpeed() {

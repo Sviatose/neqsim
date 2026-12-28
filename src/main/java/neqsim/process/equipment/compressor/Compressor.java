@@ -109,7 +109,7 @@ public class Compressor extends TwoPortEquipment
    * Calculation strategy used when the compressor participates in a dynamic process.
    */
   public enum TransientCalculationMode {
-    /** Preserve the historical behavior where the compressor map solves the upstream flow. */
+    /** Solve upstream flow on the compressor map and reject off-map or unconverged trial flows. */
     MAP_FLOW_SOLVER,
     /** Preserve the upstream flow and evaluate the compressor map algebraically at each time step. */
     QUASI_STEADY
@@ -188,6 +188,8 @@ public class Compressor extends TwoPortEquipment
   private boolean speedSolveConverged = false;
   /** Whether the last run was already reported as outside the chart, so the warning is not repeated. */
   private transient boolean outsideChartWarned = false;
+  /** True when the last run had the pressure change in the wrong direction, so the warning is not repeated. */
+  private transient boolean wrongDirectionWarned = false;
   /** Achieved minus requested pressure in bar for the latest speed solve. */
   private double speedSolvePressureResidual = Double.NaN;
 
@@ -201,6 +203,8 @@ public class Compressor extends TwoPortEquipment
   public double pressure = 0.0;
   /** Current compressor speed in rpm. */
   private double speed = 3000;
+  /** False for an explicit or controlled speed and conservatively for older serialized units. */
+  private boolean speedUnspecified = true;
   /** Maximum allowed compressor speed in rpm. */
   private double maxspeed = 30000;
   /** Minimum allowed compressor speed in rpm. */
@@ -925,7 +929,7 @@ public class Compressor extends TwoPortEquipment
 
       thermoSystem = trial.thermoSystem;
       inletEnthalpy = trial.inletEnthalpy;
-      setPolytropicEfficiency(trial.polytropicEfficiency);
+      storePolytropicEfficiency(trial.polytropicEfficiency);
       polytropicExponent = trial.polytropicExponent;
       polytropicHead = trial.polytropicHead;
       polytropicHeadMeter = trial.polytropicHeadMeter;
@@ -1001,8 +1005,8 @@ public class Compressor extends TwoPortEquipment
       }
       previousEfficiency = efficiency;
       previousResidual = residual;
-      setPolytropicEfficiency(nextEfficiency);
-      setIsentropicEfficiency(nextEfficiency);
+      storePolytropicEfficiency(nextEfficiency);
+      storeIsentropicEfficiency(nextEfficiency);
     }
     return Double.NaN;
   }
@@ -1039,8 +1043,8 @@ public class Compressor extends TwoPortEquipment
       if (Math.abs(seeds[i] - startEfficiency) <= 1.0e-12 || Math.abs(seeds[i] - best.efficiency) <= 1.0e-12) {
         continue;
       }
-      setPolytropicEfficiency(seeds[i]);
-      setIsentropicEfficiency(seeds[i]);
+      storePolytropicEfficiency(seeds[i]);
+      storeIsentropicEfficiency(seeds[i]);
       double solved = runEfficiencySecant(outTemperature, new EfficiencyResidualSample());
       if (Double.isFinite(solved)) {
         return solved;
@@ -1098,8 +1102,8 @@ public class Compressor extends TwoPortEquipment
       }
       previousEfficiency = efficiency;
       previousResidual = residual;
-      setPolytropicEfficiency(nextEfficiency);
-      setIsentropicEfficiency(nextEfficiency);
+      storePolytropicEfficiency(nextEfficiency);
+      storeIsentropicEfficiency(nextEfficiency);
       run();
       efficiency = usePolytropicCalc ? polytropicEfficiency : isentropicEfficiency;
       residual = outletTemperatureResidual(outTemperature);
@@ -1112,8 +1116,8 @@ public class Compressor extends TwoPortEquipment
       }
     }
     if ((usePolytropicCalc ? polytropicEfficiency : isentropicEfficiency) != bestEfficiency) {
-      setPolytropicEfficiency(bestEfficiency);
-      setIsentropicEfficiency(bestEfficiency);
+      storePolytropicEfficiency(bestEfficiency);
+      storeIsentropicEfficiency(bestEfficiency);
       run();
       outletTemperatureResidual(outTemperature);
     }
@@ -1365,6 +1369,29 @@ public class Compressor extends TwoPortEquipment
     }
     setCalculationIdentifier(id);
     warnIfOutsideChart();
+    warnIfWrongDirection(-1.0);
+  }
+
+  /**
+   * Logs a warning the first time a result has the pressure change in the wrong direction. The calculation follows the
+   * entropy path both ways, so the result looks normal, but the machine can not run like that. The run is not stopped,
+   * because a flowsheet with recycles can pass such a point before it converges.
+   *
+   * @param wrongSign sign of the pressure change that this machine can not give, -1 for a compressor and 1 for an
+   * expander
+   */
+  protected void warnIfWrongDirection(double wrongSign) {
+    if (inStream == null || thermoSystem == null) {
+      return;
+    }
+    double inletPressure = inStream.getThermoSystem().getPressure("bara");
+    double outletPressure = thermoSystem.getPressure("bara");
+    boolean wrong = (outletPressure - inletPressure) * wrongSign > 1.0e-6;
+    if (wrong && !wrongDirectionWarned) {
+      logger.warn("{} {} changes the pressure from {} to {} bara, which is the wrong direction for this machine",
+          getClass().getSimpleName(), getName(), inletPressure, outletPressure);
+    }
+    wrongDirectionWarned = wrong;
   }
 
   /**
@@ -1488,8 +1515,8 @@ public class Compressor extends TwoPortEquipment
    * Sanitize restored compressor efficiencies before using them in thermodynamic calculations.
    *
    * <p>
-   * XML deserialization may populate fields directly and bypass setter-based clamping. This method enforces physical
-   * bounds at the beginning of {@link #run(UUID)} so legacy artifacts do not seed unstable flash calculations.
+   * XML deserialization may populate fields directly and bypass the setter checks. This method enforces physical bounds
+   * at the beginning of {@link #run(UUID)} so legacy artifacts do not seed unstable flash calculations.
    * </p>
    */
   private void sanitizeEfficiencyStateForRun() {
@@ -1700,7 +1727,7 @@ public class Compressor extends TwoPortEquipment
 
       if (useEnergyEfficiencyChart()) {
         double flow = getThermoSystem().getFlowRate("m3/hr");
-        setPolytropicEfficiency(getCompressorChart().getPolytropicEfficiency(flow, getSpeed()) / 100.0);
+        storePolytropicEfficiency(getCompressorChart().getPolytropicEfficiency(flow, getSpeed()) / 100.0);
       }
 
       // Apply deposit/fouling degradation (if a deposit model is attached) before the polytropic
@@ -1784,7 +1811,7 @@ public class Compressor extends TwoPortEquipment
             throw new IllegalStateException(
                 "Measured discharge gives a nonphysical polytropic efficiency: " + efficiency);
           }
-          setPolytropicEfficiency(efficiency);
+          storePolytropicEfficiency(efficiency);
           polytropicExponent = performance.getExponent();
           polytropicFluidHead = performance.getHeadJPerKg() / 1000.0;
           polytropicHeadMeter = polytropicFluidHead * 1000.0 / 9.81;
@@ -1867,9 +1894,9 @@ public class Compressor extends TwoPortEquipment
               * (Math.pow((getOutletPressure() / presinn), (n - 1.0) / n) - 1.0);
           // System.out.println("polytropic power " +
           // polytropicPower/getThermoSystem().getFlowRate("kg/sec"));
-          setPolytropicEfficiency(polytropicPower / getThermoSystem().getFlowRate("kg/sec")
+          storePolytropicEfficiency(polytropicPower / getThermoSystem().getFlowRate("kg/sec")
               / (dH / getThermoSystem().getFlowRate("kg/sec")));
-          setIsentropicEfficiency((enthalpyOutIsentropic - inletEnthalpy) / dH);
+          storeIsentropicEfficiency((enthalpyOutIsentropic - inletEnthalpy) / dH);
 
           // isentropicEfficiency = (getThermoSystem().getEnthalpy() - hinn) / dH;
           double k = Math.log(getOutletPressure() / presinn) / Math.log(densOutIsentropic / densInn);
@@ -1877,7 +1904,7 @@ public class Compressor extends TwoPortEquipment
           double term2 = n / (n - 1.0) * (k - 1.0) / k;
           double term3 = Math.pow(getOutletPressure() / presinn, (k - 1.0) / k) - 1.0;
           double polyPow = term1 * term2 / term3 * isentropicEfficiency;
-          setPolytropicEfficiency(polyPow);
+          storePolytropicEfficiency(polyPow);
           polytropicPower = dH * polytropicEfficiency;
           // System.out.println("polytropic eff " + polytropicEfficiency);
           // System.out.println("isentropic eff " + isentropicEfficiency);
@@ -1976,7 +2003,7 @@ public class Compressor extends TwoPortEquipment
             if (!Double.isFinite(polytropEff) || polytropEff <= 0.0 || polytropEff > 100.0) {
               break;
             }
-            setPolytropicEfficiency(polytropEff / 100.0);
+            storePolytropicEfficiency(polytropEff / 100.0);
 
             polytropicHead = applyInletGuideVaneHead(
                 getCompressorChart().getPolytropicHead(actualFlowRate, currentSpeed));
@@ -2193,7 +2220,7 @@ public class Compressor extends TwoPortEquipment
             if (getAntiSurge().isActive()) {
               getAntiSurge().setCurrentSurgeFraction(chartFlowRatio - 1.0);
             }
-            setPolytropicEfficiency(polytropEff / 100.0);
+            storePolytropicEfficiency(polytropEff / 100.0);
             polytropicHead = chartHead;
             double temperature_inlet = thermoSystem.getTemperature();
             double n = 1.0 / (1.0 - (kappa - 1.0) / kappa * 1.0 / (polytropEff / 100.0));
@@ -2502,13 +2529,13 @@ public class Compressor extends TwoPortEquipment
           }
         }
         double hout = hinn + dH;
-        setIsentropicEfficiency((newEnt - hinn) / dH);
+        storeIsentropicEfficiency((newEnt - hinn) / dH);
         if (reportGasPath && thermoSystem.getPressure() > presinn && thermoSystem.getNumberOfPhases() == 1
             && thermoSystem.hasPhaseType("gas")) {
           idealWork = newEnt - hinn;
           idealPVRatio = thermoSystem.getPressure() * thermoSystem.getVolume() / inletPV;
         } else {
-          setPolytropicEfficiency(getIsentropicEfficiency());
+          storePolytropicEfficiency(getIsentropicEfficiency());
         }
         dH = hout - hinn;
         thermoOps = new ThermodynamicOperations(getThermoSystem());
@@ -2725,7 +2752,7 @@ public class Compressor extends TwoPortEquipment
       return inletPressure;
     }
     Compressor reference = createPolytropicReference();
-    reference.setPolytropicEfficiency(efficiency);
+    reference.storePolytropicEfficiency(efficiency);
     double lower = 0.0;
     double lowerResidual = -head;
     double upper = Double.isFinite(idealPressure) && idealPressure > inletPressure
@@ -2834,7 +2861,7 @@ public class Compressor extends TwoPortEquipment
     Compressor reference = createPolytropicReference();
     Map<Double, Double> heads = new LinkedHashMap<>();
     return efficiency -> heads.computeIfAbsent(efficiency, trialEfficiency -> {
-      reference.setPolytropicEfficiency(trialEfficiency);
+      reference.storePolytropicEfficiency(trialEfficiency);
       return polytropicHeadResidual(reference, pressureBara, 0.0);
     });
   }
@@ -3063,12 +3090,14 @@ public class Compressor extends TwoPortEquipment
         throw new IllegalStateException("Compressor '" + getName()
             + "' requires a speed map for MAP_FLOW_SOLVER. Supply compressorChart curves or select transientCalculationMode QUASI_STEADY.");
       }
-      double actualFlowRateNew = getCompressorChart().getFlow(head, getSpeed(), guessFlow);
-      if (actualFlowRateNew < 0.0 || Double.isNaN(actualFlowRateNew)) {
-        logger.error("actual flow rate is negative or NaN and would lead to failure of calculation: actual flow rate "
-            + actualFlowRateNew + ", using previous flow rate: " + guessFlow);
-        actualFlowRateNew = guessFlow > 0.0 ? guessFlow : 1.0; // Use previous flow or fallback
+      if (!Double.isFinite(head) || head <= 0.0 || !Double.isFinite(getSpeed()) || getSpeed() <= 0.0) {
+        throw new IllegalStateException(
+            "Compressor '" + getName() + "' MAP_FLOW_SOLVER requires positive finite specific work and speed.");
       }
+      boolean headInMeters = "meter".equals(compressorChart.getHeadUnit());
+      double chartWork = headInMeters ? head * 1000.0 / 9.81 : head;
+      double actualFlowRateNew = compressorChart.getFlow(chartWork, getSpeed(), guessFlow);
+      double efficiency = checkedTransientEfficiency(actualFlowRateNew, chartWork);
 
       // Store state for next iteration
       previousActualFlow = actualFlowRateNew;
@@ -3089,8 +3118,10 @@ public class Compressor extends TwoPortEquipment
       thermoSystem = outStream.getThermoSystem().clone();
       thermoSystem.initPhysicalProperties(PhysicalPropertyType.MASS_DENSITY);
 
-      setPolytropicEfficiency(compressorChart.getPolytropicEfficiency(inStream.getFlowRate("m3/hr"), speed) / 100.0);
-      polytropicFluidHead = head * polytropicEfficiency;
+      storePolytropicEfficiency(efficiency);
+      polytropicFluidHead = head * efficiency;
+      polytropicHeadMeter = polytropicFluidHead * 1000.0 / 9.81;
+      polytropicHead = headInMeters ? polytropicHeadMeter : polytropicFluidHead;
       dH = polytropicFluidHead * 1000.0 * thermoSystem.getMolarMass() / getPolytropicEfficiency()
           * inStream.getThermoSystem().getTotalNumberOfMoles();
       setCalculationIdentifier(id);
@@ -3098,6 +3129,37 @@ public class Compressor extends TwoPortEquipment
         increaseTime(dt);
       }
     }
+  }
+
+  /**
+   * Validate the inverse map result before changing either stream or saving the next initial guess. A small residual
+   * alone can represent an extrapolated root, including one where both head and efficiency are negative.
+   *
+   * @param flow candidate inlet volume rate in m3/h
+   * @param chartWork required enthalpy rise expressed in the chart's head unit
+   * @return polytropic efficiency as a fraction
+   * @throws IllegalStateException if the inverse result cannot be accepted
+   */
+  private double checkedTransientEfficiency(double flow, double chartWork) {
+    String context = "Compressor '" + getName() + "' MAP_FLOW_SOLVER at " + getSpeed() + " rpm, " + flow + " m3/h: ";
+    if (!Double.isFinite(flow) || flow <= 0.0) {
+      throw new IllegalStateException(context + "expected a positive finite flow");
+    }
+    String status = compressorChart.getFlowRangeStatus(flow, getSpeed());
+    if ("EXTRAPOLATED_LOW_FLOW".equals(status) || "EXTRAPOLATED_HIGH_FLOW".equals(status)) {
+      throw new IllegalStateException(context + status + " outside the digitized flow range");
+    }
+    double efficiency = compressorChart.getPolytropicEfficiency(flow, getSpeed()) / 100.0;
+    double mapHead = compressorChart.getPolytropicHead(flow, getSpeed());
+    if (!(efficiency > 0.0 && efficiency <= 1.0) || !Double.isFinite(mapHead) || mapHead <= 0.0) {
+      throw new IllegalStateException(context + "invalid map head " + mapHead + " or efficiency " + efficiency);
+    }
+    double residual = mapHead / efficiency - chartWork;
+    if (!Double.isFinite(residual) || Math.abs(residual) > 1.0e-6) {
+      throw new IllegalStateException(
+          context + "specific work residual " + residual + " " + compressorChart.getHeadUnit());
+    }
+    return efficiency;
   }
 
   /**
@@ -3326,11 +3388,26 @@ public class Compressor extends TwoPortEquipment
     return usePolytropicCalc && result != null ? result : isentropicEfficiency;
   }
 
-  /** {@inheritDoc} */
+  /**
+   * Sets the isentropic efficiency used by the next calculation.
+   *
+   * @param isentropicEfficiency efficiency as a fraction above 0 and at most 1, for example 0.85 for 85 %
+   * @throws IllegalArgumentException if the value is outside that range or is not a number. The old value is kept.
+   */
   @Override
   public void setIsentropicEfficiency(double isentropicEfficiency) {
+    requireEfficiencyFraction(isentropicEfficiency, "isentropicEfficiency");
+    storeIsentropicEfficiency(isentropicEfficiency);
+  }
+
+  /**
+   * Stores an isentropic efficiency that the compressor calculated itself.
+   *
+   * @param efficiency calculated efficiency, moved to the nearest bound when it is outside the physical range
+   */
+  private void storeIsentropicEfficiency(double efficiency) {
     alternateEfficiency = null;
-    this.isentropicEfficiency = normalizeEfficiency(isentropicEfficiency, "isentropicEfficiency");
+    this.isentropicEfficiency = normalizeEfficiency(efficiency, "isentropicEfficiency");
   }
 
   /**
@@ -3359,18 +3436,54 @@ public class Compressor extends TwoPortEquipment
     return !usePolytropicCalc && result != null ? result : polytropicEfficiency;
   }
 
-  /** {@inheritDoc} */
+  /**
+   * Sets the polytropic efficiency used by the next calculation.
+   *
+   * @param polytropicEfficiency efficiency as a fraction above 0 and at most 1, for example 0.85 for 85 %
+   * @throws IllegalArgumentException if the value is outside that range or is not a number. The old value is kept.
+   */
   @Override
   public void setPolytropicEfficiency(double polytropicEfficiency) {
+    requireEfficiencyFraction(polytropicEfficiency, "polytropicEfficiency");
+    storePolytropicEfficiency(polytropicEfficiency);
+  }
+
+  /**
+   * Stores a polytropic efficiency that the compressor calculated itself or read from its map.
+   *
+   * @param efficiency calculated efficiency, moved to the nearest bound when it is outside the physical range
+   */
+  private void storePolytropicEfficiency(double efficiency) {
     alternateEfficiency = null;
-    this.polytropicEfficiency = normalizeEfficiency(polytropicEfficiency, "polytropicEfficiency");
+    this.polytropicEfficiency = normalizeEfficiency(efficiency, "polytropicEfficiency");
     // Record the clean (design) baseline so an attached deposit model degrades from a fixed
     // reference each run (non-compounding across repeated run() calls).
     this.designPolytropicEfficiency = this.polytropicEfficiency;
   }
 
   /**
-   * Clamp a compressor efficiency to a physically meaningful range.
+   * Refuses an efficiency that the user can not have meant. A percentage such as 85 would otherwise become the ideal
+   * machine with efficiency 1, and zero or a negative value a machine that uses all its power for heat.
+   *
+   * @param efficiency efficiency given by the user
+   * @param label name of the property for the message
+   * @throws IllegalArgumentException if the value is not above 0 and at most 1
+   */
+  private void requireEfficiencyFraction(double efficiency, String label) {
+    if (efficiency > 0.0 && efficiency <= MAX_EFFICIENCY) {
+      return;
+    }
+    String hint = "";
+    if (efficiency >= 10.0 && efficiency <= 100.0) {
+      hint = " If " + efficiency + " % is meant, give " + efficiency / 100.0 + ".";
+    }
+    throw new IllegalArgumentException(
+        label + " " + efficiency + " on " + getName() + " must be a fraction above 0 and at most 1." + hint);
+  }
+
+  /**
+   * Clamp a calculated compressor efficiency to a physically meaningful range. Values given by the user are checked by
+   * {@link #requireEfficiencyFraction(double, String)} instead.
    *
    * <p>
    * Values above 1.0 are clamped to 1.0. Non-finite or non-positive values are clamped to a small positive floor to
@@ -4748,11 +4861,22 @@ public class Compressor extends TwoPortEquipment
   }
 
   /**
-   * Setter for the field <code>speed</code>.
+   * Check whether the default process speed is available for preliminary mechanical selection.
    *
-   * @param speed a int
+   * @return true only for an unspecified speed with no map, driver or controller fixing the duty
+   */
+  public boolean canSelectMechanicalDesignSpeed() {
+    return speedUnspecified && speed == 3000.0 && !solveSpeed && !hasController && driver == null
+        && !useEnergyEfficiencyChart && (compressorChart == null || !compressorChart.isUseCompressorChart());
+  }
+
+  /**
+   * Set an explicit speed, even when the supplied value equals the initial process speed.
+   *
+   * @param speed shaft speed in rpm
    */
   public void setSpeed(double speed) {
+    speedUnspecified = false;
     if (Math.abs(this.speed - speed) > 1.0) {
       // Speed changed significantly - reset state memory to avoid using
       // flow rates from previous operating point as initial guess
@@ -5189,6 +5313,7 @@ public class Compressor extends TwoPortEquipment
         requestedSpeed = Math.min(requestedSpeed, initialSpeed + maxAccelerationRate * dt);
         requestedSpeed = Math.max(requestedSpeed, initialSpeed - maxDecelerationRate * dt);
       }
+      speedUnspecified = false;
       this.speed = requestedSpeed;
     }
     setCalculationIdentifier(id);
@@ -7860,7 +7985,7 @@ public class Compressor extends TwoPortEquipment
     /** Whether to use a polytropic performance calculation. */
     private boolean usePolytropicCalc = false;
     /** Initial compressor speed in rpm. */
-    private double speed = 3000;
+    private Double speed;
     /** Maximum allowed compressor speed in rpm. */
     private double maxSpeed = 30000;
     /** Minimum allowed compressor speed in rpm. */
@@ -8154,7 +8279,9 @@ public class Compressor extends TwoPortEquipment
       compressor.setIsentropicEfficiency(isentropicEfficiency);
       compressor.setPolytropicEfficiency(polytropicEfficiency);
       compressor.setUsePolytropicCalc(usePolytropicCalc);
-      compressor.setSpeed(speed);
+      if (speed != null) {
+        compressor.setSpeed(speed);
+      }
       compressor.setMaximumSpeed(maxSpeed);
       compressor.setMinimumSpeed(minSpeed);
 

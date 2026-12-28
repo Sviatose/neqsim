@@ -104,7 +104,7 @@ cd neqsim-mcp-server
 ..\mvnw.cmd package -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
-Output: `target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar` (uber-jar)
+Output: `target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar` (uber-jar)
 
 ### Step 3: Verify
 
@@ -112,7 +112,7 @@ Output: `target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar` (uber-jar)
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1.0.0"}}}' \
-  | java -jar target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar 2>/dev/null
+  | java -jar target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar 2>/dev/null
 ```
 
 Expected: a JSON-RPC response with `serverInfo.name: "neqsim"` and tool capabilities.
@@ -133,7 +133,7 @@ Add to `.vscode/mcp.json` in your workspace:
       "command": "java",
       "args": [
         "-jar",
-        "${workspaceFolder}/neqsim-mcp-server/target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar"
+        "${workspaceFolder}/neqsim-mcp-server/target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar"
       ]
     }
   }
@@ -161,7 +161,7 @@ Edit the config file:
       "command": "java",
       "args": [
         "-jar",
-        "/absolute/path/to/neqsim-mcp-server/target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar"
+        "/absolute/path/to/neqsim-mcp-server/target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar"
       ]
     }
   }
@@ -175,7 +175,7 @@ Restart Claude Desktop to activate.
 Any client supporting MCP STDIO transport can connect:
 
 ```bash
-java -jar /path/to/neqsim-mcp-server-4.0.0-alpha.1-runner.jar
+java -jar /path/to/neqsim-mcp-server-4.0.0-alpha.2-runner.jar
 ```
 
 ### MCP Inspector (Development)
@@ -183,7 +183,7 @@ java -jar /path/to/neqsim-mcp-server-4.0.0-alpha.1-runner.jar
 For interactive testing with Node.js:
 
 ```bash
-npx @modelcontextprotocol/inspector java -jar target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar
+npx @modelcontextprotocol/inspector java -jar target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar
 ```
 
 ---
@@ -227,6 +227,13 @@ thermal conductivities, heat capacities, compressibility factors, and compositio
 | `flashType` | string | Yes | Flash type algorithm |
 
 **Supported EOS models:** `SRK`, `PR`, `CPA`, `GERG2008`, `PCSAFT`, `UMRPRU`, `ECPA`
+
+For `runFlowAssurance` with `analysis: "hydrateRiskMap"`, use `model: "ECPA"` to account for dissolved
+salt on the same molar basis as the wet feed. Supply both counterions (for NaCl, equal moles of
+`Na+` and `Cl-`), not molecular salt names; rule 10 is selected by default. Other flow-assurance
+analyses do not accept ECPA through this adapter. Non-electrolyte model requests with dissolved
+salt species carry an applicability warning rather than a passed quality gate. No automatic salt
+dissociation, reactive speciation or validation outside the model's qualified domain is implied.
 
 `PCSAFT` has no association term, so `runFlash` and `getPropertyTable` give a warning
 for water, alcohols, glycols and amines. A component without PC-SAFT parameters gives
@@ -574,7 +581,8 @@ port with fluid reports pressure (bara), temperature (K), mass flow (kg/h)
 and molar flow (mol/s). For a flowing stream, `vaporMoleFraction` is the sum
 of the gas phase mole fractions of the total stream. It is unavailable for an
 empty outlet. Read `operatingReport.equipment` for compressor and pump
-`power_kW` and heater or cooler `duty_kW`. Cooling duty is negative.
+`power_kW` and heater or cooler `duty_kW`. Cooling duty is negative. The warnings of
+the operating report are also in the top-level `warnings` of the reply.
 
 Successful compact responses omit composition and phase arrays, the bulk
 `report`, `processDefinition` and `pythonScript`. Add `includeDesignReport: true`
@@ -908,6 +916,37 @@ The LLM uses `eos: "CPA"` which is the correct choice for associating fluids:
 
 ---
 
+## Reusable SVG chart data
+
+`generateVisualization` returns the existing SVG and MIME type plus `chartData` and
+`chartProvenance` for line charts, phase envelopes, compressor maps, bar charts and
+pie charts. The JSON is suitable for redrawing a figure without reading rounded pixel
+coordinates from the SVG.
+
+- XY data contains the title, axis labels (include units in supplied labels), series
+  with exact numeric `x`/`y` arrays, labelled points and limits. A null coordinate
+  marks a missing sample; the SVG does not join the line across the gap.
+- Category data contains `labels`, signed numeric `values` for bars, and
+  `valueLabel`. Pie data must be non-negative with a finite positive total; a sole
+  positive category is drawn as a full circle.
+- `chartProvenance.rendererNeqSimVersion` is the version generating the chart.
+  `dataOrigin: phaseEnvelopeCalculation` reports the actual model; other chart data
+  are `callerSupplied`. Rendering does not establish the calculation method or
+  suitability of externally supplied values. Include source/date details in the
+  optional line-chart `footer` when known.
+- The existing phase-envelope `dataPoints` and `criticalPoints` fields remain.
+  PNG export and additional ready-made engineering figure adapters are separate.
+
+Example (supplied data, not a NeqSim fluid calculation):
+
+```json
+{"type":"lineChart","title":"Pipeline pressure","xLabel":"Distance (km)",
+ "yLabel":"Pressure (bara)","xValues":[0,10,20,30],
+ "series":[{"name":"Case A","y":[80,77,null,72]},
+           {"name":"Case B","y":[80,78,76,74]}],
+ "limits":[{"label":"Minimum operating pressure","axis":"y","value":70}]}
+```
+
 ## Testing
 
 ### Integration Test Suite
@@ -1011,6 +1050,7 @@ The field is left out when every active unit converged. Bypassed and locked unit
 |---------|-----------------------|---------|------------|
 | `COLUMN_PRODUCTS_ESTIMATED` | `failed` | The column rejected its tray solution. Its products are a flash of the mixed feed, not a separation result | Do not use the products or duties. Check that the feed can boil at the reboiler temperature and column pressure, or try `"solverType": "AUTO"` in the column's `properties` |
 | `UNIT_NOT_SOLVED` | `warning` | A column, recycle loop, adjuster or other unit stopped before its tolerance was met | Read the reason, adjust the specification or solver, and rerun before using the numbers |
+| `EMPTY_FEED` | not changed | A feed stream has no flow although other units carry flow. Given together with an unsolved unit or an open mass balance | Check the `flowRate` of the named stream before the recycles and specifications |
 
 With `includeStreamSummary` or `includeOperatingReport`, the entry for a column in `operatingReport.equipment` gives
 `solved`, `solveStatus`, `solveStatusReason`, `reboilerDuty_kW` and `condenserDuty_kW`. `runParametricStudy` and
@@ -1062,7 +1102,7 @@ with DNV line design and SURF cost is not part of the server yet.
 
 ### LLM Doesn't See the Tools
 
-1. Ensure the JAR is built: check `target/neqsim-mcp-server-4.0.0-alpha.1-runner.jar` exists
+1. Ensure the JAR is built: check `target/neqsim-mcp-server-4.0.0-alpha.2-runner.jar` exists
 2. Verify `.vscode/mcp.json` (or equivalent config) points to the correct jar path
 3. Restart VS Code / Claude Desktop after configuration changes
 4. Open a **new** chat session — existing sessions don't see newly added MCP servers

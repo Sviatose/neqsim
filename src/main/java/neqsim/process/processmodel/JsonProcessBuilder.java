@@ -59,6 +59,7 @@ import neqsim.process.equipment.util.Recycle;
 import neqsim.process.equipment.util.StreamTransition;
 import neqsim.process.equipment.util.SetPoint;
 import neqsim.process.equipment.util.UnisimCalculator;
+import neqsim.process.util.report.ProcessValidator;
 import neqsim.thermo.component.ComponentEos;
 import neqsim.thermo.component.ComponentInterface;
 import neqsim.thermo.mixingrule.EosMixingRuleType;
@@ -553,28 +554,13 @@ public class JsonProcessBuilder {
   }
 
   /**
-   * Warn about pumps with too little suction head. Without {@code checkNPSH}, a liquid at its boiling point only gives
-   * a note, because the height of the vessel is normally not in a simple flowsheet.
+   * Warn about pumps with too little or unknown suction head. The same check decides the quality gate of the MCP tools.
    *
    * @param process solved process
    */
   private void warnAboutPumpSuction(ProcessSystem process) {
-    for (ProcessEquipmentInterface unit : process.getUnitOperations()) {
-      if (!(unit instanceof Pump) || unit instanceof ESPPump || ((Pump) unit).getInletStream() == null
-          || !((Pump) unit).isActive()) {
-        continue;
-      }
-      Pump pump = (Pump) unit;
-      if (pump.isCheckNPSH()) {
-        String problem = pump.getCavitationMessage();
-        if (problem != null) {
-          warnings.add(problem);
-        }
-      } else if (pump.getSuctionLiquidHeight() <= 0.0 && pump.isInletAtBoilingPoint()) {
-        warnings
-            .add("Pump '" + unit.getName() + "' takes liquid at its boiling point. The suction head must come from the "
-                + "height of the vessel. Give suctionLiquidHeight in m and checkNPSH to check it.");
-      }
+    for (ProcessValidator.ValidationIssue issue : ProcessValidator.pumpSuctionIssues(process)) {
+      warnings.add(issue.message);
     }
   }
 
@@ -600,6 +586,35 @@ public class JsonProcessBuilder {
     errors.add(new SimulationResult.ErrorDetail("INVALID_EFFICIENCY",
         propName + " " + fraction + " on " + equipment.getName() + " must be above 0 and at most 1.",
         equipment.getName(), "Efficiency is a fraction, use 0.75 for 75 %."));
+    return false;
+  }
+
+  /**
+   * Check that a stream does not get a negative flow rate. The equipment models treat it as no flow, so a compressor
+   * would report 0 kW without a message. Zero is a valid rate, for example for a closed line.
+   *
+   * @param equipment equipment receiving the property
+   * @param propName property name
+   * @param value a number, {@code [value, unit]} or {@code {"value": value, "unit": unit}}
+   * @return true if the value can be applied, false if an error was recorded
+   */
+  private boolean isValidFlowRate(ProcessEquipmentInterface equipment, String propName, JsonElement value) {
+    if (!"flowRate".equals(propName) || !(equipment instanceof StreamInterface)) {
+      return true;
+    }
+    JsonElement number = value;
+    if (value.isJsonArray() && value.getAsJsonArray().size() > 0) {
+      number = value.getAsJsonArray().get(0);
+    } else if (value.isJsonObject()) {
+      number = value.getAsJsonObject().get("value");
+    }
+    if (number == null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber()
+        || !(number.getAsDouble() < 0.0)) {
+      return true;
+    }
+    errors.add(new SimulationResult.ErrorDetail("NEGATIVE_FLOW_RATE",
+        "flowRate " + number.getAsDouble() + " on " + equipment.getName() + " must be 0 or higher.",
+        equipment.getName(), "Give the rate as a positive number, and connect the units in the flow direction."));
     return false;
   }
 
@@ -1587,7 +1602,7 @@ public class JsonProcessBuilder {
       addCut(fluid, plus, true);
       double total = fluid.getTotalNumberOfMoles();
       fluid.getCharacterization().setPlusFractionModel("Pedersen");
-      fluid.getCharacterization().configureLumping().model("PVTlumpingModel").plusFractionGroups(groups).build();
+      fluid.getCharacterization().configureLumping().model("PVTlumpingModel").exactPlusFractionGroups(groups).build();
       fluid.getCharacterization().characterisePlusFraction();
       if (fluid.getNumberOfComponents() != count + groups || Math.abs(fluid.getTotalNumberOfMoles() - total) > 1.0e-7) {
         throw new IllegalArgumentException("Pedersen split did not preserve group count and total moles");
@@ -2961,7 +2976,7 @@ public class JsonProcessBuilder {
         continue;
       }
       JsonElement value = entry.getValue();
-      if (isValidEfficiency(equipment, propName, value)) {
+      if (isValidEfficiency(equipment, propName, value) && isValidFlowRate(equipment, propName, value)) {
         applyProperty(equipment, propName, value);
       }
     }

@@ -1,6 +1,6 @@
 ---
 name: thermo-fluid
-last_verified: "2026-12-26"
+last_verified: "2026-12-28"
 description: Creates NeqSim thermodynamic fluids, selects EOS and mixing rules (SRK, PR, CPA, Huron Vidal, NRTL), and runs flashes and PT phase envelopes. Handles oil characterization, polar systems, water-glycol freezing diagrams, multiphase checks, phase stability, dew/bubble curves and critical points. Selects physical-property models for density, viscosity, thermal conductivity, binary/effective diffusion and gas-oil-water interfacial tension, with phase guards and validation.
 context_skills:
 - neqsim-physics-explanations
@@ -78,7 +78,7 @@ retain their source in model documentation. See the
 [component database guide](../../docs/thermo/component_database_guide.md#adding-custom-components)
 and `BisulfateDatabaseTest` for the identity and reference-boundary regression.
 When correcting an existing component's identity (for example glycerol, which was a TEG copy until #4069), update
-`COMP.csv` and `COMP_EXT.csv` together. Also update `src/test/resources/data/comp_known_issues.tsv` and the Henry-water
+`COMP.csv` and `COMP_EXT.csv.gz` together. Also update `src/test/resources/data/comp_known_issues.tsv` and the Henry-water
 dispositions with `devtools/check_henry_water_data.py`, and re-express CPA `a0`/`c1` if `TC` changes (see the
 `neqsim-eos-regression` skill). `GlycerolIdentityDataTest` shows the regression pattern.
 
@@ -174,12 +174,15 @@ Check component balance and fugacity equality after warm composition or temperat
 changes with `PhaseUMRCPAvolcorTest`; a plausible phase count alone misses stale
 translation data. See the [CPA mixing-rule guidance](../../docs/thermo/mixing_rules_guide.md#6-cpa-mixing-rules).
 
-For parallel standard modified-NRTL SRK/PR-HV calculations, finish configuring and
-cloning each worker fluid before launching its own operations object. The HV clone
-path detaches parameters, GE and derivative work state, including runtime-tuned
-pure-alpha coefficient arrays. Do not generalize this bounded contract to other GE
-models, mixing-rule families, hydrate/reactive systems or concurrent mutation of
-one live fluid. Use `HuronVidalCloneIsolationTest` and the concurrency/cost discussion
+For parallel HV calculations with a modified-NRTL or UNIFAC (UMR-PRU, UMR-CPA, PSRK)
+activity model, finish configuring and cloning each worker fluid before launching its
+own operations object. The HV clone path detaches parameters, GE and derivative work
+state, including UNIFAC groups and runtime-tuned pure-alpha coefficient arrays. Do not
+generalize this bounded contract to other mixing-rule families, hydrate/reactive systems
+or concurrent mutation of one live fluid. NeqSim 3.32.0 and older share the UNIFAC state
+between copies: there, repeat a UMR-PRU process with parallel lines, or run it with
+`process.runSequential(UUID.randomUUID())`. Use `HuronVidalCloneIsolationTest`,
+`UnifacCloneIsolationTest` and the concurrency/cost discussion
 in [the mixing-rule guide](../../docs/thermo/mixing_rules_guide.md) when extending
 this path; copying only the handler or rebuilding from the database is insufficient.
 ```java

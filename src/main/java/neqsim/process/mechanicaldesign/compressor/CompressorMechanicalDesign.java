@@ -106,6 +106,12 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
 
   /** Shaft speed used for the last impeller sizing [rpm]. */
   private double impellerSizingSpeedRPM = Double.NaN;
+  /** Whether the shaft speed is a mechanical screening choice independent of the process speed. */
+  private boolean automaticSizingSpeed;
+  /** Configured speed limits at selection, used to detect stale results. */
+  private double sizingMinimumRPM;
+  /** Upper speed limit at selection in rpm. */
+  private double sizingMaximumRPM;
 
   /** Actual inlet volume flow used for the last sizing [m3/hr]. */
   private double impellerSizingFlowM3hr = Double.NaN;
@@ -134,8 +140,8 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   /** Trip speed (typically 105% of max continuous) [rpm]. */
   private double tripSpeed = 0.0;
 
-  /** First lateral critical speed [rpm]. */
-  private double firstCriticalSpeed = 0.0;
+  /** First ideal bare-shaft bending frequency [Hz]. */
+  private double bareShaftFirstBendingFrequencyHz = Double.NaN;
 
   /** Polytropic head per stage [kJ/kg]. */
   private double headPerStage = 0.0;
@@ -206,9 +212,6 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
 
   /** Speed range requirement - maximum [% of rated]. */
   private double maxSpeedPercent = 105.0;
-
-  /** Separation margin from first critical speed [%]. */
-  private double criticalSpeedMarginPercent = 15.0;
 
   /** Anti-surge control response time requirement [seconds]. */
   private double antiSurgeResponseTimeSec = 2.0;
@@ -326,6 +329,9 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
     calculateNumberOfStages(polytropicHead);
 
     // Calculate impeller sizing
+    automaticSizingSpeed = compressor.canSelectMechanicalDesignSpeed();
+    sizingMinimumRPM = compressor.getMinimumSpeed();
+    sizingMaximumRPM = compressor.getMaximumSpeed();
     calculateImpellerSizing(volumeFlowRate, polytropicHead, compressor.getSpeed());
     String warning = getImpellerSizingWarning();
     if (!warning.isEmpty() && !warning.equals(lastSizingWarning)) {
@@ -337,20 +343,29 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
     }
 
     // Calculate shaft diameter
-    calculateShaftDiameter(shaftPowerKW, compressor.getSpeed());
+    calculateShaftDiameter(shaftPowerKW, impellerSizingSpeedRPM);
 
     // The driver must also cover the mechanical losses, so update them for this shaft and operating point first
     mechanicalLosses = compressor.getMechanicalLosses();
     if (mechanicalLosses != null) {
-      mechanicalLosses.setShaftDiameter(shaftDiameter);
-      compressor.updateMechanicalLosses();
+      if (automaticSizingSpeed) {
+        // A preliminary selection must not change the process operating point or its loss model.
+        mechanicalLosses = org.apache.commons.lang3.SerializationUtils.clone(mechanicalLosses);
+        mechanicalLosses.setShaftDiameter(shaftDiameter);
+        mechanicalLosses.setOperatingConditions(compressor.getInletStream().getPressure("bara"), dischargePressure,
+            impellerSizingSpeedRPM, compressor.getInletStream().getFluid().getMolarMass() * 1000.0,
+            compressor.getInletStream().getFluid().getZ());
+      } else {
+        mechanicalLosses.setShaftDiameter(shaftDiameter);
+        compressor.updateMechanicalLosses();
+      }
     }
 
     // Calculate driver sizing
     calculateDriverSizing(shaftPowerKW);
 
     // Calculate rotor dynamics (critical speeds)
-    calculateRotorDynamics(compressor.getSpeed());
+    calculateShaftScreening(impellerSizingSpeedRPM);
 
     // Calculate weights
     calculateWeights(massFlowRate, designPressure);
@@ -368,6 +383,7 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
    */
   private void clearCalculatedDesign() {
     impellerSizingCalculated = false;
+    automaticSizingSpeed = false;
     casingDesignCalculator = null;
     impellerSizingSpeedRPM = Double.NaN;
     impellerSizingFlowM3hr = Double.NaN;
@@ -385,7 +401,7 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
     designTemperature = Double.NaN;
     maxContinuousSpeed = Double.NaN;
     tripSpeed = Double.NaN;
-    firstCriticalSpeed = Double.NaN;
+    bareShaftFirstBendingFrequencyHz = Double.NaN;
     bearingSpan = Double.NaN;
     casingWeight = Double.NaN;
     rotorWeight = Double.NaN;
@@ -494,11 +510,11 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   }
 
   /**
-   * Size equal-head stages at the specified shaft speed using a fixed preliminary work coefficient.
+   * Size equal-head stages at a fixed or selected shaft speed using a preliminary work coefficient.
    *
    * <p>
-   * Additional stages may satisfy the diameter, tip-speed and inlet-flow limits. If no stage count up to
-   * {@link #getMaxStagesPerCasing()} is feasible, retain the head-based candidate without clamping its dimensions;
+   * For fixed speeds, additional stages may satisfy the diameter, tip-speed and inlet-flow limits. If no stage count up
+   * to {@link #getMaxStagesPerCasing()} is feasible, retain the head-based candidate without clamping its dimensions;
    * {@link #getImpellerSizingIssues()} reports the violated limits. This is a preliminary inlet-stage screen, not an
    * aerodynamic performance map or an API 617 qualification.
    * </p>
@@ -509,7 +525,7 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
    */
   private void calculateImpellerSizing(double volumeFlowM3hr, double polytropicHead, double speedRPM) {
     impellerSizingCalculated = true;
-    impellerSizingSpeedRPM = speedRPM;
+    impellerSizingSpeedRPM = automaticSizingSpeed ? Double.NaN : speedRPM;
     impellerSizingFlowM3hr = volumeFlowM3hr;
     impellerSizingHead = polytropicHead;
     impellerDiameter = Double.NaN;
@@ -522,6 +538,10 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
       return;
     }
 
+    if (automaticSizingSpeed) {
+      selectImpellerSpeed();
+      return;
+    }
     int headBasedStages = numberOfStages;
     // Larger stage counts decrease D and U and increase the inlet flow coefficient monotonically.
     for (int stages = headBasedStages; stages > 0 && stages <= maxStagesPerCasing; stages++) {
@@ -534,6 +554,41 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
       }
     }
     setImpellerCandidate(headBasedStages);
+  }
+
+  /**
+   * Intersect the diameter and inlet-flow intervals for each equal-head stage count. At fixed tip speed U, the flow
+   * coefficient is Q/(D^2 U), so both diameter bounds map directly to rpm. Use the geometric midpoint to leave equal
+   * multiplicative margins to the limiting speeds. This is a screening choice, not an optimum.
+   */
+  private void selectImpellerSpeed() {
+    if (Double.isFinite(sizingMinimumRPM) && Double.isFinite(sizingMaximumRPM) && sizingMinimumRPM >= 0.0
+        && sizingMaximumRPM > 0.0 && sizingMinimumRPM <= sizingMaximumRPM) {
+      double flow = impellerSizingFlowM3hr / 3600.0;
+      for (int stages = numberOfStages; stages > 0 && stages <= maxStagesPerCasing; stages++) {
+        double tip = Math.sqrt(impellerSizingHead / stages * 1000.0 / WORK_COEFFICIENT);
+        double minDiameter = Math.max(MIN_IMPELLER_DIAMETER / 1000.0, Math.sqrt(flow / (tip * FLOW_COEFFICIENT_MAX)));
+        double maxDiameter = Math.min(MAX_IMPELLER_DIAMETER / 1000.0, Math.sqrt(flow / (tip * FLOW_COEFFICIENT_MIN)));
+        double lower = Math.max(sizingMinimumRPM, 60.0 * tip / (Math.PI * maxDiameter));
+        double upper = Math.min(sizingMaximumRPM, 60.0 * tip / (Math.PI * minDiameter));
+        if (upper < sizingMinimumRPM || minDiameter > MAX_IMPELLER_DIAMETER / 1000.0) {
+          break;
+        }
+        if (tip <= MAX_TIP_SPEED && lower <= upper) {
+          impellerSizingSpeedRPM = lower == upper ? lower : Math.sqrt(lower * upper);
+          setImpellerCandidate(stages);
+          if (getImpellerSizingIssues().isEmpty()) {
+            return;
+          }
+        }
+      }
+    }
+    numberOfStages = 0;
+    headPerStage = Double.NaN;
+    impellerSizingSpeedRPM = Double.NaN;
+    impellerDiameter = Double.NaN;
+    flowCoefficient = Double.NaN;
+    tipSpeed = Double.NaN;
   }
 
   /**
@@ -609,11 +664,11 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   }
 
   /**
-   * Calculate rotor dynamics parameters.
+   * Estimate the speed envelope, bearing span and ideal bare-shaft bending frequency.
    *
    * @param operatingSpeedRPM operating speed in rpm
    */
-  private void calculateRotorDynamics(double operatingSpeedRPM) {
+  private void calculateShaftScreening(double operatingSpeedRPM) {
     // Maximum continuous speed (typically 105% of rated)
     maxContinuousSpeed = operatingSpeedRPM * 1.05;
 
@@ -623,12 +678,17 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
     // Estimate bearing span based on number of stages and impeller diameter
     bearingSpan = numberOfStages * (impellerDiameter * 0.8) + impellerDiameter;
 
-    // Simplified first critical speed estimation (Rayleigh-Ritz)
-    double stiffnessFactor = 48.0 * 2.1e11 * Math.PI * Math.pow(shaftDiameter / 2000.0, 4) / 64.0;
-    double massPerLength = 7850.0 * Math.PI * Math.pow(shaftDiameter / 2000.0, 2);
-    if (bearingSpan > 0) {
-      firstCriticalSpeed = (946.0 / (2.0 * Math.PI))
-          * Math.sqrt(stiffnessFactor / (massPerLength * Math.pow(bearingSpan / 1000.0, 3))) * 60.0;
+    // Egle (1969), NASA CR-1317, p. 6 (https://ntrs.nasa.gov/citations/19690014678):
+    // omega_1 = (pi / L)^2 sqrt(EI / (rho A)), L [m], E [Pa], I [m^4], rho A [kg/m].
+    // The idealized uniform, non-rotating bare shaft excludes disk masses, bearing dynamics and seals.
+    double diameterM = shaftDiameter / 1000.0;
+    double spanM = bearingSpan / 1000.0;
+    if (Double.isFinite(diameterM) && diameterM > 0.0 && Double.isFinite(spanM) && spanM > 0.0) {
+      double area = Math.PI * diameterM * diameterM / 4.0;
+      double secondMoment = Math.PI * Math.pow(diameterM, 4) / 64.0;
+      double massPerLength = 7850.0 * area;
+      double angularFrequency = Math.pow(Math.PI / spanM, 2) * Math.sqrt(2.1e11 * secondMoment / massPerLength);
+      bareShaftFirstBendingFrequencyHz = angularFrequency / (2.0 * Math.PI);
     }
   }
 
@@ -821,9 +881,10 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
     table[row][2] = "rpm";
 
     row++;
-    table[row][0] = "First Critical Speed";
-    table[row][1] = String.format("%.0f", firstCriticalSpeed);
-    table[row][2] = "rpm";
+    table[row][0] = "Bare-shaft first bending frequency (screening)";
+    double bareShaftFrequency = getBareShaftFirstBendingFrequencyHz();
+    table[row][1] = Double.isFinite(bareShaftFrequency) ? String.format("%.1f", bareShaftFrequency) : "Unavailable";
+    table[row][2] = "Hz";
 
     row++;
     table[row][0] = "Casing Weight";
@@ -941,7 +1002,38 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   }
 
   /**
-   * Get the fixed shaft speed used to size the impeller.
+   * Check whether mechanical sizing selected a preliminary shaft speed independently of the process.
+   *
+   * @return true for a selected speed, false for fixed or unavailable speed
+   */
+  public boolean isImpellerSpeedSelected() {
+    return impellerSizingCalculated && automaticSizingSpeed && Double.isFinite(impellerSizingSpeedRPM);
+  }
+
+  /**
+   * Check whether the impeller screen supports using the preliminary dimensions and weight.
+   *
+   * @return true only for a current feasible screen with calculated shaft and skid weight
+   */
+  public boolean isGeometryAndWeightValid() {
+    return isImpellerSizingFeasible() && Double.isFinite(shaftDiameter) && shaftDiameter > 0.0
+        && Double.isFinite(getWeightTotal()) && getWeightTotal() > 0.0;
+  }
+
+  /**
+   * Get the implied multiplier from a synchronous two-pole motor to the compressor shaft.
+   *
+   * @param frequencyHz positive supply frequency in Hz
+   * @return shaft rpm divided by synchronous motor rpm, or NaN for invalid inputs or infeasible sizing
+   */
+  public double getTwoPoleGearRatio(double frequencyHz) {
+    return Double.isFinite(frequencyHz) && frequencyHz > 0.0 && isImpellerSizingFeasible()
+        ? impellerSizingSpeedRPM / (60.0 * frequencyHz)
+        : Double.NaN;
+  }
+
+  /**
+   * Get the fixed or selected shaft speed used to size the impeller.
    *
    * @return sizing speed in rpm, or NaN before sizing
    */
@@ -959,8 +1051,7 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   }
 
   /**
-   * Qualify weights derived from the fixed-speed impeller candidate. Preserve the shaft speed because changing it
-   * independently of the compressor would invalidate the common basis for diameter, torque and rotor dynamics.
+   * Qualify the geometry and weight from the last preliminary impeller screen.
    *
    * @return equipment, sizing speed and violated limits, or an empty string when the inlet screen passes
    */
@@ -970,6 +1061,9 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
       return "";
     }
     String name = getProcessEquipment() == null ? "Compressor" : getProcessEquipment().getName();
+    if (automaticSizingSpeed && !isImpellerSpeedSelected()) {
+      return name + ": impeller sizing failed. Geometry and weight unavailable. " + String.join(" ", issues);
+    }
     return name + ": impeller sizing failed at " + impellerSizingSpeedRPM
         + " rpm. Verify shaft speed before using the skid weight or weight-based estimates. "
         + String.join(" ", issues);
@@ -991,6 +1085,11 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
       issues.add("Impeller sizing has not been calculated or geometry was overridden; run calcDesign().");
       return issues;
     }
+    if (automaticSizingSpeed && !isImpellerSpeedSelected() && Double.isFinite(impellerSizingFlowM3hr)
+        && impellerSizingFlowM3hr > 0.0 && Double.isFinite(impellerSizingHead) && impellerSizingHead > 0.0) {
+      issues.add("No feasible stage count and shaft speed within the configured speed, casing and impeller limits.");
+      return issues;
+    }
     if (!Double.isFinite(impellerSizingSpeedRPM) || impellerSizingSpeedRPM <= 0.0
         || !Double.isFinite(impellerSizingFlowM3hr) || impellerSizingFlowM3hr <= 0.0
         || !Double.isFinite(impellerSizingHead) || impellerSizingHead <= 0.0) {
@@ -1003,8 +1102,11 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
       issues.add("Compressor is missing or not properly initialized; rerun the process and calcDesign().");
       return issues;
     }
-    if (Double.compare(compressor.getSpeed(), impellerSizingSpeedRPM) != 0
-        || Double.compare(compressor.getInletStream().getFlowRate("m3/hr"), impellerSizingFlowM3hr) != 0
+    boolean speedChanged = automaticSizingSpeed
+        ? !compressor.canSelectMechanicalDesignSpeed() || compressor.getMinimumSpeed() != sizingMinimumRPM
+            || compressor.getMaximumSpeed() != sizingMaximumRPM
+        : Double.compare(compressor.getSpeed(), impellerSizingSpeedRPM) != 0;
+    if (speedChanged || Double.compare(compressor.getInletStream().getFlowRate("m3/hr"), impellerSizingFlowM3hr) != 0
         || Double.compare(compressor.getPolytropicFluidHead(), impellerSizingHead) != 0) {
       issues.add("Compressor speed, inlet flow or head changed after sizing; rerun the process and calcDesign().");
     }
@@ -1086,12 +1188,23 @@ public class CompressorMechanicalDesign extends MechanicalDesign {
   }
 
   /**
-   * Get first lateral critical speed.
+   * Gets the assembled rotor's first lateral critical speed.
    *
-   * @return first critical speed in rpm
+   * @return NaN, because this mechanical design has no assembled rotor-bearing model
    */
   public double getFirstCriticalSpeed() {
-    return firstCriticalSpeed;
+    return Double.NaN;
+  }
+
+  /**
+   * Gets the first bending frequency of an ideal uniform, simply supported and non-rotating bare shaft.
+   *
+   * @return shaft screening frequency in Hz, or NaN for unavailable geometry
+   */
+  public double getBareShaftFirstBendingFrequencyHz() {
+    return Double.isFinite(bareShaftFirstBendingFrequencyHz) && bareShaftFirstBendingFrequencyHz > 0.0
+        ? bareShaftFirstBendingFrequencyHz
+        : Double.NaN;
   }
 
   /**

@@ -1,7 +1,7 @@
 ---
 name: neqsim-rotating-equipment-design
 description: "NeqSim rotating-equipment studies. USE WHEN: labyrinth seal leakage, balance piston, choking, dry gas seal or seal gas conditioning troubleshooting, regulator JT condensation, primary vent leakage, buffer/separation gas, API 692/ISO 6368 scope, startup and standby margins, compressor vendor maps/trains, turboexpanders, pump NPSH/API 610 or mechanical screening. APIs: DryGasSealAnalyzer, SealGasSupplyConditioning, DryGasSealMonitor, LabyrinthSealFlowCalculator, CompressorThermalModel."
-last_verified: "2026-12-26"
+last_verified: "2026-12-28"
 ---
 
 # Rotating Equipment Design
@@ -204,7 +204,7 @@ power_kw = train.getPower("kW")
 | Train power | `CompressorTrain.getPower("kW")` |
 | Pump map | `PumpChart.getHead(flow,speed)`, `getEfficiency(flow,speed)`, `getNPSHRequired(flow,speed)` |
 | Fixed-impeller vendor pump data | `PumpReferenceCurve.polynomial(...)` or `table(...)` with `getPumpChart().setReferenceCurve(...)`. Supply actual m³/h, rpm, head unit, optional NPSHr in metres, and either percent efficiency or shaft watts with test density. Polynomial coefficients start at the constant term. |
-| Pump NPSH/hydraulics | `PumpHydraulicsNpshCalculator.getNpshAvailable()`, `getNpshMargin()`, `getHydraulicPower()`, `getBrakePower()` |
+| Pump NPSH/hydraulics | `PumpHydraulicsNpshCalculator.getNpshAvailable()`, `getNpshMargin()`, `getHydraulicPower()`, `getBrakePower()`. In a flowsheet, `ProcessValidator.pumpSuctionIssues(process)` and the `runProcess` gate report `PUMP_NPSH_MARGIN`; give `suctionLiquidHeight` for a pump below a vessel |
 | API 610 review | `PumpApi610DesignCalculator.getAssessmentStatus()`, `getChecks()` and per-check unit/limit/status |
 | Expander/compressor power | `getPowerExpander("kW")`, `getPowerCompressor("kW")`; coupled machine residual from `getPowerBalanceResidual()` |
 | Mechanical screens | Check units on each result class; examples include casing thickness mm/pressure MPa, thrust N, and unbalance g·mm |
@@ -324,3 +324,7 @@ Use `CompressorTrainTest`, `CompressorChartGeneratorTest`, `CompressorChartSpeed
 - `neqsim-power-generation` — gas-turbine/driver coupling
 - `neqsim-dynamic-simulation` — transient controllers and process response
 - `neqsim-vfp-lift-curves` — compressor capacity vs suction pressure as a VFP rate cap (scan the feasible flow band; a chart at low pressure ratio is not a bisection problem)
+
+For barrel end-cover bolt screening, use an explicit `BarrelEndCoverBoltInput` on the casing calculator when the project supplies the nominal size, count, tensile stress area, stress limit and provenance. Preserve the pressure-only screen and review-required status; do not infer joint approval or rotor dynamics from it.
+
+For preliminary compressor sizing, `getBareShaftFirstBendingFrequencyHz()` is the first mode of an ideal simply supported uniform shaft. The assembled rotor critical speed remains unavailable without qualified rotor-bearing evidence. Keep the feasibility report's rotor qualification warning visible.

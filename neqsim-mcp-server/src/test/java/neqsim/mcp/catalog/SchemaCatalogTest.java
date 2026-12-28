@@ -414,7 +414,7 @@ class SchemaCatalogTest {
   void schemasAreFoundByMcpNameWithTheRealFields() {
     String[][] expected = {
         {"generateVisualization", "labels", "values", "xValues", "series", "rows", "heads", "limits"},
-        {"searchComponents", "query"}, {"generateReport", "reportType", "title", "data", "conclusions"},
+        {"searchComponents", "query"}, {"generateReport", "reportType", "title", "data", "units", "conclusions"},
         {"crossValidateModels", "baseProcess", "models", "compareVariables", "tolerances", "mixingRules"}};
     for (String[] tool : expected) {
       assertTrue(SchemaCatalog.hasDetailedInputSchema(tool[0]), tool[0]);
@@ -426,6 +426,20 @@ class SchemaCatalogTest {
     }
     JsonObject chart = JsonParser.parseString("{\"type\":\"barChart\",\"values\":[1]}").getAsJsonObject();
     assertFalse(SchemaChecker.checkToolInput("visualize", chart).isEmpty());
+  }
+
+  @Test
+  void visualizationSchemasAdvertiseChartDataProvenanceAndNullableCoordinates() {
+    JsonObject chart = JsonParser.parseString("""
+        {"type":"lineChart","xValues":[0,1,2],"yValues":[2,null,3],"footer":"Source dataset"}
+        """).getAsJsonObject();
+    assertTrue(SchemaChecker.checkToolInput("generateVisualization", chart).isEmpty());
+    chart.getAsJsonArray("yValues").set(1, new com.google.gson.JsonPrimitive("not a number"));
+    assertFalse(SchemaChecker.checkToolInput("generateVisualization", chart).isEmpty());
+    JsonObject output = JsonParser.parseString(SchemaCatalog.getSchema("generateVisualization", "output"))
+        .getAsJsonObject().getAsJsonObject("properties");
+    assertTrue(output.has("chartData"));
+    assertTrue(output.has("chartProvenance"));
   }
 
   @Test
