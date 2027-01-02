@@ -16,6 +16,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import com.google.gson.GsonBuilder;
 import neqsim.process.costestimation.column.ColumnCostEstimate;
+import neqsim.process.equipment.InitializableEquipment;
 import neqsim.process.equipment.ProcessEquipmentBaseClass;
 import neqsim.process.equipment.distillation.internals.ColumnInternalsDesigner;
 import neqsim.process.equipment.heatexchanger.Heater;
@@ -46,11 +47,67 @@ import neqsim.util.validation.ValidationResult;
  *
  * @author esol
  */
-public class DistillationColumn extends ProcessEquipmentBaseClass implements DistillationInterface {
+public class DistillationColumn extends ProcessEquipmentBaseClass
+    implements DistillationInterface, InitializableEquipment {
   /** Serialization version UID. */
   private static final long serialVersionUID = 1000;
   /** Logger object for class. */
   static Logger logger = LogManager.getLogger(DistillationColumn.class);
+
+  private transient Map<String, Double> initialTrayTemperatures;
+
+  /**
+   * Identify the numerical temperature variable for a tray, using the same index as {@link #getTray(int)}.
+   *
+   * @param tray zero-based tray index, including terminal equipment
+   * @return key for the tray temperature guess in kelvin
+   */
+  public static String trayTemperatureVariable(int tray) {
+    return "tray." + tray + ".temperatureK";
+  }
+
+  /**
+   * Identify free equilibrium trays before a fresh sequential initialization. A specified tray outlet, an existing
+   * numerical temperature and terminal equipment are all left alone.
+   *
+   * @return current eligible tray variables
+   */
+  private Set<String> freeTrayTemperatures() {
+    if (getClass() != DistillationColumn.class || !isDoInitializion() || hasBeenSolvedBefore
+        || solverType != SolverType.DIRECT_SUBSTITUTION || isReactive() || hasAdjustableSpecifications()
+        || hasActiveColumnTearVariables() || trays.size() < 2) {
+      return Set.of();
+    }
+    Set<String> result = new HashSet<>();
+    for (int i = hasReboiler ? 1 : 0; i < trays.size() - (hasCondenser ? 1 : 0); i++) {
+      SimpleTray tray = trays.get(i);
+      if (tray.getClass() == SimpleTray.class && !tray.isSetOutTemperature() && Double.isNaN(tray.getTemperature())) {
+        result.add(trayTemperatureVariable(i));
+      }
+    }
+    return Set.copyOf(result);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getInitializationVariables() {
+    return initialTrayTemperatures == null ? freeTrayTemperatures() : Set.of();
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Start applyInitialGuess(Map<String, Double> guesses) {
+    if (!acceptsInitialGuess(guesses)) {
+      return Start.SKIPPED;
+    }
+    Map<String, Double> pending = Map.copyOf(guesses);
+    initialTrayTemperatures = pending;
+    return () -> {
+      if (initialTrayTemperatures == pending) {
+        initialTrayTemperatures = null;
+      }
+    };
+  }
 
   private boolean doInitializion = true;
   boolean hasReboiler = false;
@@ -7014,7 +7071,24 @@ public class DistillationColumn extends ProcessEquipmentBaseClass implements Dis
     }
 
     if (isDoInitializion()) {
+      Map<String, Double> pending = initialTrayTemperatures;
+      initialTrayTemperatures = null;
+      boolean apply = pending != null && freeTrayTemperatures().equals(pending.keySet());
       this.init();
+      if (apply) {
+        // Only the next PH flash sees the hint. Do not alter the tray fluid or any feed stream.
+        for (int i = 0; i < trays.size(); i++) {
+          Double temperature = pending.get(trayTemperatureVariable(i));
+          if (temperature != null && !trays.get(i).isSetOutTemperature()) {
+            // Keep the native start for proposals outside the initialized column temperature range.
+            double bottom = trays.get(0).getTemperature();
+            double top = trays.get(trays.size() - 1).getTemperature();
+            if (temperature >= Math.min(top, bottom) && temperature <= Math.max(top, bottom)) {
+              trays.get(i).setTemperature(temperature);
+            }
+          }
+        }
+      }
     }
 
     err = 1.0e10;

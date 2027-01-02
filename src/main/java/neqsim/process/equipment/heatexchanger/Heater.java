@@ -9,6 +9,7 @@ package neqsim.process.equipment.heatexchanger;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.UUID;
 import org.apache.logging.log4j.LogManager;
@@ -17,6 +18,7 @@ import com.google.gson.GsonBuilder;
 import neqsim.process.design.AutoSizeable;
 import neqsim.process.electricaldesign.heatexchanger.HeatExchangerElectricalDesign;
 import neqsim.process.equipment.ProcessEquipmentInterface;
+import neqsim.process.equipment.InitializableEquipment;
 import neqsim.process.equipment.TwoPortEquipment;
 import neqsim.process.equipment.stream.EnergyBus;
 import neqsim.process.equipment.stream.EnergyPortDirection;
@@ -31,6 +33,7 @@ import neqsim.process.util.monitor.HeaterResponse;
 import neqsim.process.util.report.ReportConfig;
 import neqsim.process.util.report.ReportConfig.DetailLevel;
 import neqsim.thermo.system.SystemInterface;
+import neqsim.process.equipment.FlashTemperatureStart;
 import neqsim.thermodynamicoperations.ThermodynamicOperations;
 import neqsim.util.ExcludeFromJacocoGeneratedReport;
 
@@ -40,8 +43,8 @@ import neqsim.util.ExcludeFromJacocoGeneratedReport;
  * @author Even Solbraa
  * @version $Id: $Id
  */
-public class Heater extends TwoPortEquipment
-    implements HeaterInterface, neqsim.process.equipment.capacity.CapacityConstrainedEquipment, AutoSizeable {
+public class Heater extends TwoPortEquipment implements HeaterInterface,
+    neqsim.process.equipment.capacity.CapacityConstrainedEquipment, AutoSizeable, InitializableEquipment {
   /** Serialization version UID. */
   private static final long serialVersionUID = 1000;
 
@@ -99,6 +102,44 @@ public class Heater extends TwoPortEquipment
   protected double lastOutPressure = 0.0;
   /** Outlet-temperature specification recorded after the last calculation. */
   protected double lastOutTemperature = 0.0;
+  private transient FlashTemperatureStart dutyFlashStart;
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getInitializationVariables() {
+    boolean supported = getClass() == Heater.class
+        || (getClass() == Cooler.class && !((Cooler) this).isDynamicTemperatureControlEnabled());
+    if (!supported || dutyFlashStart != null || setTemperature || "out stream".equals(getSpecification())
+        || !(setEnergyInput || isSetEnergyStream())) {
+      return Set.of();
+    }
+    return Set.of(OUTLET_TEMPERATURE);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Start applyInitialGuess(Map<String, Double> guesses) {
+    if (!acceptsInitialGuess(guesses)) {
+      return Start.SKIPPED;
+    }
+    FlashTemperatureStart start = new FlashTemperatureStart(guesses.get(OUTLET_TEMPERATURE), false);
+    dutyFlashStart = start;
+    return () -> {
+      if (dutyFlashStart == start) {
+        dutyFlashStart = null;
+      }
+    };
+  }
+
+  /**
+   * Initialize only the numerical temperature of a duty-controlled heater.
+   *
+   * @param start optional PH guess, or null to use ordinary initialization
+   */
+  public void initializeDutyFlash(FlashTemperatureStart start) {
+    dutyFlashStart = start;
+  }
+
   /** Duty recorded after the last calculation. */
   protected double lastDuty = 0.0;
   /** Pressure-drop specification recorded after the last calculation. */
@@ -567,7 +608,11 @@ public class Heater extends TwoPortEquipment
       system.setTemperature(temperatureOut, temperatureUnit);
       testOps.TPflashForModel();
     } else if (setEnergyInput || isSetEnergyStream()) {
-      testOps.PHflash(newEnthalpy, 0);
+      if (dutyFlashStart == null) {
+        testOps.PHflash(newEnthalpy, 0);
+      } else {
+        system = dutyFlashStart.solve(system, newEnthalpy, false);
+      }
     } else {
       // System.out.println("temperaturee out " + inStream.getTemperature());
       system.setTemperature(inStream.getTemperature() + dT, temperatureUnit);

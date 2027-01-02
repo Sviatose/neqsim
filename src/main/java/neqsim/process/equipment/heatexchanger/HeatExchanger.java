@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import org.apache.commons.lang3.SerializationUtils;
@@ -124,6 +125,54 @@ public class HeatExchanger extends Heater
   private Double lastSpecifiedEffectiveness;
   /** Numerical guesses only. Discard across serialization and on entry to any new calculation. */
   private transient OutletStart[] outletStarts;
+  private transient double[] initialOutletTemperatures;
+
+  /** First-side outlet temperature guess in kelvin. */
+  public static final String SIDE_0_TEMPERATURE = "side0OutletTemperatureK";
+  /** Second-side outlet temperature guess in kelvin. */
+  public static final String SIDE_1_TEMPERATURE = "side1OutletTemperatureK";
+
+  /** {@inheritDoc} */
+  @Override
+  public Set<String> getInitializationVariables() {
+    if (getClass() != HeatExchanger.class || !firstTime || initialOutletTemperatures != null || dynamicModelEnabled
+        || useRatingPressureDrop || useDeltaT || isOutletSpecified() || designMode != DesignMode.SIZING
+        || hasOutletTemperatureSpecification() || hasDutySpecification() || isSetEnergyStream()
+        || (specifiedEffectiveness != null
+            && !(specifiedEffectiveness > 0.0 && specifiedEffectiveness < 1.0 - 1e-10))) {
+      return Set.of();
+    }
+    return Set.of(SIDE_0_TEMPERATURE, SIDE_1_TEMPERATURE);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public Start applyInitialGuess(Map<String, Double> guesses) {
+    if (!acceptsInitialGuess(guesses)) {
+      return Start.SKIPPED;
+    }
+    initializeOutletFlashes(guesses.get(SIDE_0_TEMPERATURE), guesses.get(SIDE_1_TEMPERATURE));
+    double[] pending = initialOutletTemperatures;
+    return () -> {
+      if (initialOutletTemperatures == pending) {
+        initialOutletTemperatures = null;
+      }
+    };
+  }
+
+  /**
+   * Give the first steady PH flashes one temperature estimate each. Neither outlet is specified.
+   *
+   * @param side0 first outlet temperature in K
+   * @param side1 second outlet temperature in K
+   */
+  public void initializeOutletFlashes(double side0, double side1) {
+    if (!firstTime || !(side0 > 0 && side1 > 0) || !Double.isFinite(side0) || !Double.isFinite(side1)) {
+      throw new IllegalArgumentException("Expected two positive initial temperatures for a fresh exchanger");
+    }
+    initialOutletTemperatures = new double[] {side0, side1};
+  }
+
   /** Selected exchanger flow arrangement. */
   private String flowArrangement = "concentric tube counterflow";
   /** Last side-0 utility composition, atomically published for recalculation checks [g/kg solution]. */
@@ -895,6 +944,8 @@ public class HeatExchanger extends Heater
   /** {@inheritDoc} */
   @Override
   public void run(UUID id) {
+    double[] initial = initialOutletTemperatures;
+    initialOutletTemperatures = null;
     OutletStart[] previous = outletStarts;
     outletStarts = null;
     if (dynamicModelEnabled) {
@@ -921,6 +972,7 @@ public class HeatExchanger extends Heater
       outStream[0].setThermoSystem(systemOut0);
       outStream[0].getThermoSystem().setTemperature(guessOutTemperature, guessOutTemperatureUnit);
       outStream[0].run(id);
+      initialOutletTemperatures = initial;
       run(id);
     } else {
       int streamToCalculate = 0;
@@ -1030,6 +1082,16 @@ public class HeatExchanger extends Heater
           && thermalEffectiveness > 0.0 && thermalEffectiveness < 1.0 - 1e-10;
       if (!reuse || lastUAvalue != UAvalue || !java.util.Objects.equals(lastSpecifiedEffectiveness, fraction)) {
         previous = null;
+      }
+      if (reuse && initial != null) {
+        previous = new OutletStart[2];
+        for (int side = 0; side < 2; side++) {
+          SystemInterface feed = inStream[side].getThermoSystem();
+          if (feed.getNumberOfPhases() == 1) {
+            previous[side] = new OutletStart(initial[side], feed.getClass(), feed.getComponentNames(),
+                feed.getPhase(0).getType());
+          }
+        }
       }
       flashOutlet(streamToCalculate, inStream[streamToCalculate].getThermoSystem().getEnthalpy() - dEntalphy, previous);
 
@@ -3368,6 +3430,7 @@ public class HeatExchanger extends Heater
     lastBalance = snapshot.balance;
     duty = snapshot.dutyW;
     snapshot.steady.restore(this);
+    initialOutletTemperatures = null;
     outletStarts = null;
     restoreHeaterSpecificationState(snapshot.heater);
     restoreInternalCalculatedEnergyPort("heatDuty", snapshot.internalPort, snapshot.internalEnergyStream);

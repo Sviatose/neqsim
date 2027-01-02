@@ -293,6 +293,54 @@ There are no zero-argument `runDataflow()`, `runHybrid()`, or `runSequential()` 
 The direct methods throw `InterruptedException`; application code must preserve the interrupted
 status or otherwise apply its interruption policy.
 
+### Optional numerical starting values
+
+A process still runs with `process.run()` alone. For a steady-state solve, use
+`getInitializationVariables()` to find eligible unknowns on top-level units. The returned
+map is read-only. Each key is a unique equipment name. Feed streams and unsupported
+calculation modes are omitted. A caller can use a saved calculation or a model to provide
+the values. The process needs no model dependency.
+
+```java
+import java.util.Map;
+import neqsim.process.equipment.InitializableEquipment;
+
+// The process contains a heater named "heater" operating with a specified duty.
+String temperature = InitializableEquipment.OUTLET_TEMPERATURE;
+var variables = process.getInitializationVariables();
+if (variables.containsKey("heater") && variables.get("heater").contains(temperature)) {
+  process.initialize(Map.of("heater", Map.of(temperature, 303.0)));
+}
+process.run();
+```
+
+Supply one complete set of finite positive temperatures **in kelvin** for each selected unit.
+A unit can decline a guess or fall back to its normal flash. An initial temperature does
+not specify an outlet, mark equipment as solved or relax a convergence tolerance.
+
+| Equipment | Eligible steady-state calculation | Variable keys |
+|---|---|---|
+| Heater or cooler | Heat duty or external energy with a free outlet temperature | `outletTemperatureK` |
+| Pump | Isentropic calculation with specified pressure and efficiency | `isentropicTemperatureK`, `outletTemperatureK` |
+| Compressor | Ordinary isentropic gas calculation with a free outlet temperature | `outletTemperatureK` |
+| Two-stream heat exchanger | Fresh sizing calculation with free outlets | `side0OutletTemperatureK`, `side1OutletTemperatureK` |
+| Distillation column | Fresh direct substitution with free equilibrium trays | `tray.<index>.temperatureK` for each eligible tray, using the index of `getTray(index)` |
+
+For example, a heater with a fixed outlet temperature, temperature change or outlet stream
+does not request an outlet temperature guess. A column excludes the condenser, reboiler,
+specified trays and trays with a pre-existing numerical temperature. Only the internal
+temperature estimate is provided for a tray. No tray flows or compositions are supplied.
+The column keeps its normal starting value when a proposed temperature is outside the
+range between the initialized top and bottom stages.
+
+`initialize(...)` queues a defensive copy for the next `run()` or `run(UUID)`.
+It replaces an earlier pending request. Pass `Map.of()` to cancel it. The equipment
+checks eligibility again at execution, so changing the heater to fixed temperature wins
+over an earlier proposal. Replacing a unit with a new object of the same name discards
+its old guess. The process releases temporary starts on success and on failure. Direct
+dispatch methods such as `runParallel()` do not consume these requests. Use the ordinary
+`run()` entry point with this API.
+
 ### Optimized strategy selection
 
 The dispatcher applies these source-owned rules:
